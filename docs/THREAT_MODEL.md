@@ -106,5 +106,5 @@ Before claiming hosted production readiness, the project should maintain evidenc
 - Resource exhaustion including workspace disk growth, stuck synchronous callbacks, and concurrent
   request bursts.
 
-See [SECURITY.md](https://github.com/undreamt-oss/gabby/blob/main/SECURITY.md) for private vulnerability reporting and
+See [SECURITY.md](SECURITY.md) for private vulnerability reporting and
 [ADR 0003](architecture/adr/0003-container-sandbox.md) for the accepted sandbox design.

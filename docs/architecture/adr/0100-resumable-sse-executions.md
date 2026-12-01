@@ -39,5 +39,5 @@ existing session; new executions still acquire the same process-local run slot.
 
 ## References
 
-- [HTTP API and SSE guide](https://github.com/undreamt-oss/gabby/blob/main/README.md#http-api)
+- [HTTP API and SSE guide](../../README_GUIDE.md#cli-and-api)
 - [Operations guide](../../OPERATIONS.md)

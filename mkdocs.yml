@@ -77,6 +77,8 @@ nav:
       - User guide: README_GUIDE.md
       - HTTP client: CLIENT.md
       - Build and preview this site: BUILDING_DOCS.md
+      - Examples: EXAMPLES.md
+      - Integration checks: INTEGRATION_TESTS.md
   - Concepts:
       - Architecture: ARCHITECTURE.md
       - Host-orchestrated pipelines: HOST_ORCHESTRATED_PIPELINES.md
@@ -104,3 +106,9 @@ nav:
       - Repository governance: REPOSITORY_GOVERNANCE.md
       - AI usage: AI_USAGE.md
       - Releasing: RELEASING.md
+      - Contributing: CONTRIBUTING.md
+      - Roadmap: ROADMAP.md
+      - Maintainer handoff: HANDOFF.md
+      - Security policy: SECURITY.md
+      - Changelog: CHANGELOG.md
+      - License: LICENSE.md

@@ -26,7 +26,7 @@ keeps its own tools and policies; the host owns and closes both agents. Calls ar
 parent tool timeout and byte caps, and cycles or delegation deeper than eight agents fail closed.
 The child trace carries the parent run ID in its `parent_trace_id` metadata and request event so
 independently exported traces can be correlated without merging their event contents.
-See the [agent composition example](https://github.com/undreamt-oss/gabby/blob/main/README.md#compose-specialized-agents).
+See the [agent composition example](README_GUIDE.md#compose-specialized-agents).
 
 Inject extension implementations when constructing an `Agent` or a FastAPI app. Current examples
 include `ModelProvider`, `Environment`, `PolicyEngineFactory`, `Retriever`, `KnowledgeStore`,
@@ -357,7 +357,7 @@ Remote endpoints must use HTTPS, requests and streamed responses are capped at 4
 and the provider call defaults to a 120-second timeout. Candidate text is sent to Voyage; review its
 [API reference](https://docs.voyageai.com/reference/reranker-api) and data terms for your deployment.
 An opt-in live API contract check is documented in
-[`tests/integration/README.md`](https://github.com/undreamt-oss/gabby/blob/main/tests/integration/README.md).
+[`tests/integration/README.md`](INTEGRATION_TESTS.md).
 
 ```python
 from gabby import RerankingRetriever, VoyageReranker
@@ -487,4 +487,4 @@ provider, retriever, verifier, authenticator, or selector code.
 - Review the changelog and ADRs when upgrading between pre-1.0 versions.
 
 See [ADR 0009](architecture/adr/0009-pre-1-0-extension-api-policy.md) for the accepted stability
-policy and [CONTRIBUTING.md](https://github.com/undreamt-oss/gabby/blob/main/CONTRIBUTING.md) for repository practices.
+policy and [CONTRIBUTING.md](CONTRIBUTING.md) for repository practices.

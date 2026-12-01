@@ -6,7 +6,7 @@ This guide describes Approach A: a host application owns workflow decisions and 
 then calls several independently configured Gabby services for bounded agent work. Gabby remains
 the governed execution runtime for each agent. It does not become the workflow engine, identity
 provider, tenant router, or system of record. See [ADR 0130](architecture/adr/0130-host-orchestrated-multi-agent-pipelines.md)
-and the [reference example](https://github.com/undreamt-oss/gabby/blob/main/examples/host_orchestrated_pipeline/README.md).
+and the [reference example](HOST_ORCHESTRATED_PIPELINES.md).
 
 Use this pattern when the application needs deterministic routing, parallel specialist calls,
 host-controlled authorization, or recovery across several agent runs. Use [AgentTool composition](ARCHITECTURE.md#agent-composition)

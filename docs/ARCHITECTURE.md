@@ -322,7 +322,7 @@ default.
 ## Current limitations and next work
 
 Gabby is pre-1.0 and the implementation is not yet a production certification. Current known limits
-and evidence are maintained in [the roadmap](https://github.com/undreamt-oss/gabby/blob/main/ROADMAP.md) and [the weighted project scorecard](PROJECT_SCORECARD.md)
+and evidence are maintained in [the roadmap](ROADMAP.md) and [the weighted project scorecard](PROJECT_SCORECARD.md)
 so this document does not duplicate a second, quickly-stale checklist. In particular, cross-platform
 live sandbox enforcement has only been verified on Linux with Docker and Podman; native Windows and
 macOS acceptance is outstanding. Live model and reranking provider checks also remain outstanding.

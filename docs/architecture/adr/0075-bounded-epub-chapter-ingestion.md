@@ -53,5 +53,5 @@ process isolation or a hard CPU deadline.
 This is an additive pre-1.0 API feature. Tests cover spine-order extraction, visible-text handling,
 chapter citations, ingestion into SQLite FTS5, malformed and unsafe references, entity rejection,
 and archive, chapter, and output bounds. See [ADR 0032](0032-pluggable-page-aware-file-ingestion.md),
-the [file-ingestion guide](https://github.com/undreamt-oss/gabby/blob/main/README.md#knowledge-retrieval), and the
+the [file-ingestion guide](../../README_GUIDE.md#knowledge-retrieval), and the
 [extension contract](../../EXTENSIONS.md).

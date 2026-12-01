@@ -374,4 +374,4 @@ authentication path, rate limiting, tenant routing, provider credentials, proces
 retention, database backups, and sandbox cleanup. Run live sandbox acceptance for each host/engine/
 adapter combination in use. Rehearse provider outage, container-daemon outage, SQLite restore,
 429 behavior, request cancellation, and service shutdown. Document how credentials and container
-images are rotated. See [ROADMAP.md](https://github.com/undreamt-oss/gabby/blob/main/ROADMAP.md) for current evidence gaps.
+images are rotated. See [ROADMAP.md](ROADMAP.md) for current evidence gaps.

@@ -46,5 +46,5 @@ not provide a hard CPU deadline or process isolation.
 This is an additive pre-1.0 API feature. Tests cover document and table order, inline whitespace,
 SQLite indexing, malformed packages, entity declarations, unsafe paths, and archive, XML, paragraph,
 and output bounds. See [ADR 0032](0032-pluggable-page-aware-file-ingestion.md), the
-[file-ingestion guide](https://github.com/undreamt-oss/gabby/blob/main/README.md#knowledge-retrieval), and the
+[file-ingestion guide](../../README_GUIDE.md#knowledge-retrieval), and the
 [extension contract](../../EXTENSIONS.md).

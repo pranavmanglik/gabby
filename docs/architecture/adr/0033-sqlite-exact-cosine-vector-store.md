@@ -50,5 +50,5 @@ the workload size at which it moves to another backend.
 `SQLiteVectorStore` is a pre-1.0 public API. Tests cover cosine ranking, stable tie ordering,
 metadata filters, persistence, dimension and value validation, source replacement, fencing,
 generation filtering, and coordinated lexical/vector reindexing. See the
-[knowledge guide](https://github.com/undreamt-oss/gabby/blob/main/README.md#knowledge-retrieval),
+[knowledge guide](../../README_GUIDE.md#knowledge-retrieval),
 [extension guide](../../EXTENSIONS.md), and [threat model](../../THREAT_MODEL.md).

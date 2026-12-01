@@ -96,4 +96,4 @@ and CI matrix define its supported Python versions.
 User-visible changes belong in `CHANGELOG.md`. A public-contract change also requires an ADR when it
 changes lifecycle, security, concurrency, wire behavior, or compatibility guarantees. Pull requests
 that change a supported contract should update the contract reference and add or adjust contract
-tests. See [CONTRIBUTING.md](https://github.com/undreamt-oss/gabby/blob/main/CONTRIBUTING.md) and [ADR 0009](architecture/adr/0009-pre-1-0-extension-api-policy.md).
+tests. See [CONTRIBUTING.md](CONTRIBUTING.md) and [ADR 0009](architecture/adr/0009-pre-1-0-extension-api-policy.md).

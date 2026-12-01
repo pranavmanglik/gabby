@@ -53,5 +53,5 @@ must be isolated for stronger containment.
 This is an additive pre-1.0 API feature. Tests cover injected renderer bounds and cleanup, a real
 PDFium render of vector graphics, page citation preservation, and end-to-end SQLite ingestion. CI
 and tagged-release quality jobs install the optional `pdf-ocr` extra. See [ADR 0032](0032-pluggable-page-aware-file-ingestion.md),
-the [file-ingestion guide](https://github.com/undreamt-oss/gabby/blob/main/README.md#knowledge-retrieval), and the
+the [file-ingestion guide](../../README_GUIDE.md#knowledge-retrieval), and the
 [extension contract](../../EXTENSIONS.md).

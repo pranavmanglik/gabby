@@ -48,5 +48,5 @@ endpoint, respect its token limits, and verify compatibility for their deploymen
 This is a pre-1.0 public API. Tests cover request batching and byte limits, response streaming and
 limits, response ordering and validation, credential handling, HTTPS policy, and an end-to-end
 hybrid index using the SQLite lexical store, vector store, and generation manifest. See the
-[knowledge guide](https://github.com/undreamt-oss/gabby/blob/main/README.md#knowledge-retrieval),
+[knowledge guide](../../README_GUIDE.md#knowledge-retrieval),
 [extension guide](../../EXTENSIONS.md), and [threat model](../../THREAT_MODEL.md).

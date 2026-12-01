@@ -53,5 +53,5 @@ isolation.
 This is an additive pre-1.0 API feature. Tests cover sheet and row labeling, typed values, default
 SQLite ingestion, malformed and unsafe packages, and archive, row, column, cell, and output bounds.
 See [ADR 0032](0032-pluggable-page-aware-file-ingestion.md), the
-[file-ingestion guide](https://github.com/undreamt-oss/gabby/blob/main/README.md#knowledge-retrieval), and the
+[file-ingestion guide](../../README_GUIDE.md#knowledge-retrieval), and the
 [extension contract](../../EXTENSIONS.md).

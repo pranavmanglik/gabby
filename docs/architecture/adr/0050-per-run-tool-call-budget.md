@@ -38,4 +38,4 @@ bounds, and sandbox controls remain necessary.
 
 This adds a pre-1.0 policy. Shared YAML and in-memory definition validation reject values outside
 the supported range. Runtime tests verify an over-budget batch fails before any handler executes.
-See the [agent configuration guide](https://github.com/undreamt-oss/gabby/blob/main/README.md) and [ADR 0040](0040-reject-unknown-owned-config-fields.md).
+See the [agent configuration guide](../../README_GUIDE.md) and [ADR 0040](0040-reject-unknown-owned-config-fields.md).

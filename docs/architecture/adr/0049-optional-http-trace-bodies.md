@@ -40,4 +40,4 @@ authenticating access to the API and protecting telemetry.
 
 This is an additive request field; omission preserves the existing behavior. Route tests cover both
 `/run` and SSE completion with trace inclusion disabled and verify that the trace ID remains. See
-the [HTTP API guide](https://github.com/undreamt-oss/gabby/blob/main/README.md) and [operations guide](../../OPERATIONS.md).
+the [HTTP API guide](../../README_GUIDE.md) and [operations guide](../../OPERATIONS.md).
