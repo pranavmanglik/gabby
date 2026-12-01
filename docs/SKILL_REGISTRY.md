@@ -153,7 +153,7 @@ deployment configuration and must be rotated consistently across instances befor
 `RedisSkillRevocationStore` is a concrete Redis 6.2+ shared-set adapter for a host-owned async Redis
 client; it does not distribute publisher public keys. Configure persistence and route checks to an
 authority that meets the deployment's read-after-write consistency requirement. See the
-[Redis revocation example](https://github.com/undreamt-oss/gabby/blob/main/examples/redis_skill_revocation.py).
+[Redis revocation example](SOURCE_EXAMPLES.md#redis-skill-revocation).
 
 Private registries may receive a bearer token from an environment variable with `--token-env`; the
 token is never read from the catalog or written to agent configuration. Python hosts can use the

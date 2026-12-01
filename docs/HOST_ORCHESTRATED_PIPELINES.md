@@ -153,7 +153,7 @@ exports usage, compute it from provider-reported result metadata and label estim
 
 ## Reference implementation and limits
 
-[`examples/host_orchestrated_pipeline/`](https://github.com/undreamt-oss/gabby/tree/main/examples/host_orchestrated_pipeline) contains four
+[`examples/host_orchestrated_pipeline/`](SOURCE_EXAMPLES.md#host-orchestrated-pipeline) contains four
 agent configuration templates and a Python orchestration reference. The host must implement its
 token issuer, tenant retriever, checkpoint store, atomic execution claim, and registered finance
 tool. The token issuer receives the verified caller tenant and must put it in the signed JWT

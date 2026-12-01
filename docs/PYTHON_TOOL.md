@@ -36,7 +36,7 @@ sandbox:
 ```
 
 For a complete offline run with a deterministic mock model and a real Docker container, use
-[`examples/python_sandboxed_agent.py`](https://github.com/undreamt-oss/gabby/blob/main/examples/python_sandboxed_agent.py). It pulls the example
+[`examples/python_sandboxed_agent.py`](SOURCE_EXAMPLES.md#sandboxed-python-agent). It pulls the example
 image when needed and removes the per-run container after completion.
 
 Gabby writes each bounded UTF-8 source file to the private read-only tool-input mount, runs the

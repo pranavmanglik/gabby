@@ -167,7 +167,7 @@ agent = Agent.from_file(
 
 Every instance must use the same Redis key and trusted publisher set. This distributes revocation
 state only; public signing keys still need deployment-wide rotation. The runnable
-[`redis_skill_revocation.py` example](https://github.com/undreamt-oss/gabby/blob/main/examples/redis_skill_revocation.py) shows host client
+[`redis_skill_revocation.py` example](SOURCE_EXAMPLES.md#redis-skill-revocation) shows host client
 lifecycle and the shared management calls.
 The per-run content check runs within the configured execution deadline. HTTP returns a sanitized
 403 if the package no longer verifies under its construction-time trusted signer; SSE sends the
@@ -269,7 +269,7 @@ For shared storage beyond the same-host SQLite boundary, inject an async `Stream
 backend's initialization, credentials, durability, and shutdown. Implement its atomic session and
 event operations as documented in the [extension contract](EXTENSION_CONTRACTS.md#extension-matrix).
 
-The repository includes a complete [Nginx configuration](https://github.com/undreamt-oss/gabby/blob/main/deploy/nginx.conf) with a rate-limited
+The repository includes a complete [Nginx configuration](SOURCE_EXAMPLES.md#nginx-configuration) with a rate-limited
 run and stream route, streaming-safe proxy settings, an unthrottled health route, and a default 404.
 It targets a Gabby listener on `127.0.0.1:8787`; adapt the upstream, TLS certificate paths, host
 name, rate, and burst to the deployment. It restricts TLS to versions 1.2 and 1.3, disables session

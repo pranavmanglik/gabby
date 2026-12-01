@@ -82,7 +82,7 @@ to check before operating it.
 
 ## More to explore
 
-- [Examples](https://github.com/undreamt-oss/gabby/tree/main/examples) and [starter bundles](https://github.com/undreamt-oss/gabby/tree/main/bundles)
+- [Examples](EXAMPLES.md) and [starter bundles](SOURCE_EXAMPLES.md#starter-bundles)
 - [Runtime integrations](INTEGRATIONS.md) and [host-orchestrated pipelines](HOST_ORCHESTRATED_PIPELINES.md)
 - [Contributing guide](CONTRIBUTING.md) and [architecture decisions](architecture/adr/README.md)
 - [Build or preview this documentation](BUILDING_DOCS.md)
