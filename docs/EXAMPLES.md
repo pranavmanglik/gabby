@@ -22,16 +22,16 @@ return scripted responses; they do not call an AI model, download weights, train
 model, or demonstrate model manipulation. Their purpose is to make the runtime behavior repeatable
 without credentials or network access.
 
-- [`domain_agents.py`](https://github.com/undreamt-oss/gabby/blob/main/examples/domain_agents.py) demonstrates agent definitions, skill activation,
+- [`domain_agents.py`](SOURCE_EXAMPLES.md#domain-agents) demonstrates agent definitions, skill activation,
   schema-validated application tools, and per-run bounds across support, research, and data tasks.
   Its records and tool handlers are synthetic examples; Python handlers are trusted host code unless
   the application explicitly runs them through a supported sandbox.
-- [`agent_composition.py`](https://github.com/undreamt-oss/gabby/blob/main/examples/agent_composition.py) demonstrates explicit parent-to-specialist
+- [`agent_composition.py`](SOURCE_EXAMPLES.md#agent-composition) demonstrates explicit parent-to-specialist
   delegation and trace correlation. It is a small in-process composition example, not a workflow
   engine or durable multi-agent orchestrator.
-- [`planning_revisions.py`](https://github.com/undreamt-oss/gabby/blob/main/examples/planning_revisions.py) demonstrates an optional planner revising a
+- [`planning_revisions.py`](SOURCE_EXAMPLES.md#planning-revisions) demonstrates an optional planner revising a
   plan after a bounded tool observation.
-- [`approval_audit.py`](https://github.com/undreamt-oss/gabby/blob/main/examples/approval_audit.py) demonstrates a host-provided approval callback and the
+- [`approval_audit.py`](SOURCE_EXAMPLES.md#approval-audit) demonstrates a host-provided approval callback and the
   content-minimizing SQLite audit helper. The printed callback is only a stand-in for an authenticated
   reviewer interface.
 
@@ -41,7 +41,7 @@ For a real local database tool boundary, run:
 uv run --frozen python examples/sqlite_data_agent.py
 ```
 
-[`sqlite_data_agent.py`](https://github.com/undreamt-oss/gabby/blob/main/examples/sqlite_data_agent.py) creates synthetic records in a temporary SQLite
+[`sqlite_data_agent.py`](SOURCE_EXAMPLES.md#sqlite-data-agent) creates synthetic records in a temporary SQLite
 database, exposes a parameterized read-only query tool, and removes the data when it exits. SQLite
 is only the sample application's data source here; Gabby does not require applications to use
 SQLite. Read the [SQLite data tool guide](SQLITE_DATA.md) before adapting it.
@@ -52,14 +52,14 @@ For isolated Python tool execution, run:
 uv run --frozen python examples/python_sandboxed_agent.py
 ```
 
-[`python_sandboxed_agent.py`](https://github.com/undreamt-oss/gabby/blob/main/examples/python_sandboxed_agent.py) requires a local Docker daemon and runs a
+[`python_sandboxed_agent.py`](SOURCE_EXAMPLES.md#sandboxed-python-agent) requires a local Docker daemon and runs a
 bounded calculation in a per-run container. This demonstrates Gabby's configured sandbox boundary;
 it does not mean every registered Python handler is sandboxed automatically. See the
 [Python tool guide](PYTHON_TOOL.md).
 
 ## Host integration examples
 
-[`host_orchestrated_pipeline/`](https://github.com/undreamt-oss/gabby/blob/main/examples/host_orchestrated_pipeline/) demonstrates a host coordinating four
+[`host_orchestrated_pipeline/`](SOURCE_EXAMPLES.md#host-orchestrated-pipeline) demonstrates a host coordinating four
 separate Gabby service calls: triage, a knowledge worker, a read-only analyst, and synthesis. The
 host owns routing, identity, tenant-scoped retrieval, durable checkpoints, and workflow-wide budget
 accounting. Its interfaces and YAML files are a reference template, not a standalone deployable
@@ -68,7 +68,7 @@ IDs; configure each service for a supported provider and deployment-owned endpoi
 Read its README and the [host orchestration guide](HOST_ORCHESTRATED_PIPELINES.md) before
 adapting it.
 
-[`hosted_service.py`](https://github.com/undreamt-oss/gabby/blob/main/examples/hosted_service.py) and [`hosted-agent.yaml`](https://github.com/undreamt-oss/gabby/blob/main/examples/hosted-agent.yaml) show an
+[`hosted_service.py`](SOURCE_EXAMPLES.md#hosted-service) and [`hosted-agent.yaml`](SOURCE_EXAMPLES.md#hosted-agent-configuration) show an
 optional live-model setup using Gabby's generic OpenAI-compatible adapter. The YAML contains
 placeholder endpoint and model values: replace them with the endpoint and model ID for your chosen
 compatible service. Set the configured `MODEL_API_KEY` and a deployment-owned API token, then start
@@ -97,7 +97,7 @@ appropriate authenticator, terminate TLS at a trusted ingress, provide credentia
 manager, and configure rate limits and process supervision. A successful health check does not test
 the inference provider; the run route does. See the [operations guide](OPERATIONS.md).
 
-[`stateless_sse_client.py`](https://github.com/undreamt-oss/gabby/blob/main/examples/stateless_sse_client.py) shows a Python host client sending input,
+[`stateless_sse_client.py`](SOURCE_EXAMPLES.md#stateless-sse-client) shows a Python host client sending input,
 context, and memory on each request and consuming Gabby's typed SSE events. Conversation history
 and durable user state remain with the host. With the service above running, try:
 
@@ -115,11 +115,11 @@ for loopback development and requires HTTPS for remote service URLs.
 
 ## Optional integrations
 
-- [`redis_skill_revocation.py`](https://github.com/undreamt-oss/gabby/blob/main/examples/redis_skill_revocation.py) demonstrates using a host-owned Redis
+- [`redis_skill_revocation.py`](SOURCE_EXAMPLES.md#redis-skill-revocation) demonstrates using a host-owned Redis
   client for shared publisher revocation across Gabby processes. Install `redis>=5`, set
   `GABBY_REDIS_URL`, and use a Redis 6.2+ service. Redis is optional and is not Gabby's conversation
   store. See the [operations guide](OPERATIONS.md#enforce-skill-publisher-revocations).
-- [`n8n/gabby-http-node.json`](https://github.com/undreamt-oss/gabby/blob/main/examples/n8n/gabby-http-node.json) is an importable HTTP Request node template
+- [`n8n/gabby-http-node.json`](SOURCE_EXAMPLES.md#n8n-http-node-template) is an importable HTTP Request node template
   for an external n8n workflow. It is an adapter example, not an orchestration feature built into
   Gabby. Configure the endpoint and authentication in n8n before use.
 
