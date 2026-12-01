@@ -52,4 +52,4 @@ task-specific preprocessing remain available through custom providers.
 The class is an additive pre-1.0 export and uses the existing `EmbeddingProvider` contract. Fake
 backend tests cover pooling, attention masks, normalization, batching, bounds, safe loading options,
 and public imports. Live model loading remains opt-in and platform-dependent. See the
-[knowledge guide](../../EXTENSIONS.md) and the [embedding provider reference](https://github.com/undreamt-oss/gabby/blob/main/README.md).
+[knowledge guide](../../EXTENSIONS.md) and the [embedding provider reference](../../README_GUIDE.md).

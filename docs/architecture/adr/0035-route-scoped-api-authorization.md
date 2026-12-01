@@ -48,6 +48,6 @@ continues to use its single bearer-token boundary.
 
 This is a pre-1.0 public API. Tests cover principal and bearer scope validation, JWT `scope` and
 `scp` parsing, malformed and ambiguous claims, route-specific success and denial, construction-time
-scope validation, and the OpenAPI 403 response. See the [authentication guide](https://github.com/undreamt-oss/gabby/blob/main/README.md),
+scope validation, and the OpenAPI 403 response. See the [authentication guide](../../README_GUIDE.md),
 [extension guide](../../EXTENSIONS.md), [operations guide](../../OPERATIONS.md), and
 [threat model](../../THREAT_MODEL.md).

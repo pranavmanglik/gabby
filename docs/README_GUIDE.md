@@ -121,7 +121,7 @@ to `https://generativelanguage.googleapis.com/v1beta`. See the official
 [function calling guide](https://ai.google.dev/gemini-api/docs/generate-content/function-calling).
 
 Opt-in live completion and streaming acceptance checks for Ollama and Hugging Face are documented
-in [`tests/integration/README.md`](https://github.com/undreamt-oss/gabby/blob/main/tests/integration/README.md). They use credentials from the host
+in [`tests/integration/README.md`](INTEGRATION_TESTS.md). They use credentials from the host
 environment and are skipped by the regular test suite unless explicitly enabled.
 
 An optional `skills/debugging/skill.yaml` can define a reusable skill:
@@ -282,7 +282,7 @@ passes validation. See the [structured output guide](STRUCTURED_OUTPUT.md).
 Runnable support, research, and data-analysis examples use an offline mock model and synthetic
 application tools. Run them with `uv run --frozen python examples/domain_agents.py`. The separate
 `examples/agent_composition.py` demonstrates bounded parent/child delegation and correlated traces;
-both need no credentials or network. See the [examples guide](https://github.com/undreamt-oss/gabby/blob/main/examples/README.md). The public Python
+both need no credentials or network. See the [examples guide](EXAMPLES.md). The public Python
 package exports `AgentDefinition`, `SkillDefinition`, and `ModelResponse` for in-memory composition
 and custom model providers.
 

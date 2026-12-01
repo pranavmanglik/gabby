@@ -50,4 +50,4 @@ beyond the host's trust mapping. Remote registry transport and discovery remain 
 This is a pre-1.0 additive API. Tests cover raw key handling, signature generation and verification,
 tampered packages, untrusted keys, signature-required installs, CLI secret injection, and installer
 cleanup. See the [extension guide](../../EXTENSIONS.md), [threat model](../../THREAT_MODEL.md), and
-[agent configuration examples](https://github.com/undreamt-oss/gabby/blob/main/README.md#define-an-agent).
+[agent configuration examples](../../README_GUIDE.md#define-an-agent).

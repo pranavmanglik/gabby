@@ -49,5 +49,5 @@ does not establish tenant isolation, revoke tokens, or constrain other applicati
 
 This is a pre-1.0 API. Tests cover mapping validation, one-to-many mappings, dropping unmapped
 claims, pass-through compatibility, and FastAPI route authorization based on mapped capabilities.
-See the [authentication guide](https://github.com/undreamt-oss/gabby/blob/main/README.md), [operations guide](../../OPERATIONS.md), and
+See the [authentication guide](../../README_GUIDE.md), [operations guide](../../OPERATIONS.md), and
 [threat model](../../THREAT_MODEL.md).

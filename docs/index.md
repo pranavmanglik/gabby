@@ -84,7 +84,7 @@ to check before operating it.
 
 - [Examples](https://github.com/undreamt-oss/gabby/tree/main/examples) and [starter bundles](https://github.com/undreamt-oss/gabby/tree/main/bundles)
 - [Runtime integrations](INTEGRATIONS.md) and [host-orchestrated pipelines](HOST_ORCHESTRATED_PIPELINES.md)
-- [Contributing guide](https://github.com/undreamt-oss/gabby/blob/main/CONTRIBUTING.md) and [architecture decisions](architecture/adr/README.md)
+- [Contributing guide](CONTRIBUTING.md) and [architecture decisions](architecture/adr/README.md)
 - [Build or preview this documentation](BUILDING_DOCS.md)
 
 </div>

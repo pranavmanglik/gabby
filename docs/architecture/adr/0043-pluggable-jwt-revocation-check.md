@@ -49,6 +49,6 @@ store latency and availability are part of the service authentication path.
 
 This is a pre-1.0 optional API. Tests cover required `jti`, issuer-aware lookups on every request,
 revoked tokens, malformed checker results, checker exceptions and timeout, sanitized HTTP 503, and
-existing behavior when the checker is omitted. See the [authentication guide](https://github.com/undreamt-oss/gabby/blob/main/README.md),
+existing behavior when the checker is omitted. See the [authentication guide](../../README_GUIDE.md),
 [extension guide](../../EXTENSIONS.md), [operations guide](../../OPERATIONS.md), and
 [threat model](../../THREAT_MODEL.md).
