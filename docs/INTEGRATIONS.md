@@ -94,7 +94,7 @@ crew_tool = crewai_tool(gabby_client)
 
 `langgraph_node` consumes a string state field and returns the result plus `gabby_trace_id` as a
 state update. `crewai_tool` creates a CrewAI tool using the same remote client. Import
-[`examples/n8n/gabby-http-node.json`](https://github.com/undreamt-oss/gabby/blob/main/examples/n8n/gabby-http-node.json) into n8n for a prefilled
+[`examples/n8n/gabby-http-node.json`](SOURCE_EXAMPLES.md#n8n-http-node-template) into n8n for a prefilled
 HTTP Request node; it calls `POST /v1/agents/{agent_name}/run`. For SSE, set the node's URL to
 `POST /v1/agents/{agent_name}/stream` and response format to text/event stream. Keep the service URL
 and bearer token in n8n credentials/environment, not the workflow export. `GabbyClient.astream()`

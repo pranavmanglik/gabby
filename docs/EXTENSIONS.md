@@ -140,7 +140,7 @@ owns client lifecycle, credentials, TLS, persistence, routing, and the read-afte
 guarantee. Configure a namespaced set key per trust domain. The store defaults to a 100,000-entry
 management-list bound; the runtime checker validates at most 1,024 signer IDs per call and reads
 fresh state without caching. Its live propagation behavior depends on which Redis authority the host
-client queries. See the [shared revocation example](https://github.com/undreamt-oss/gabby/blob/main/examples/redis_skill_revocation.py) and
+client queries. See the [shared revocation example](SOURCE_EXAMPLES.md#redis-skill-revocation) and
 [ADR 0101](architecture/adr/0101-redis-skill-revocation-adapter.md).
 
 Tools that opt into `ToolContext` receive a read-only `CancellationToken`. A synchronous handler can

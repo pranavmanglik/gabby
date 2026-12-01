@@ -38,7 +38,7 @@ for backend durability, idempotency, availability, retention, and access control
 `AuditedApprovalHandler` does not catch backend exceptions; Gabby's runtime turns them into a
 sanitized approval-unavailable tool failure.
 
-See [the runnable example](https://github.com/undreamt-oss/gabby/blob/main/examples/approval_audit.py),
+See [the runnable example](SOURCE_EXAMPLES.md#approval-audit),
 [the approval decision](architecture/adr/0025-host-owned-tool-approval.md), and
 [ADR 0093](architecture/adr/0093-reusable-sqlite-approval-audit.md) and
 [ADR 0102](architecture/adr/0102-approval-audit-sink-contract.md).

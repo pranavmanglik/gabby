@@ -79,6 +79,8 @@ nav:
       - Build and preview this site: BUILDING_DOCS.md
       - Examples: EXAMPLES.md
       - Integration checks: INTEGRATION_TESTS.md
+      - Example source files: SOURCE_EXAMPLES.md
+      - Starter bundles: STARTER_BUNDLES.md
   - Concepts:
       - Architecture: ARCHITECTURE.md
       - Host-orchestrated pipelines: HOST_ORCHESTRATED_PIPELINES.md
