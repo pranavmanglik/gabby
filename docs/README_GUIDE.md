@@ -1,6 +1,8 @@
-# Gabby User Guide
+# Build with Gabby's Governed Agent Runtime
 
-This guide explains how to use Gabby's agent runtime and governance capabilities: installation, configuration, providers, skills, runtime policies, knowledge, tools, and APIs. The top-level README is the project overview and quick-start entry point.
+This guide shows how to configure agents, connect providers and skills, govern tool execution, add
+knowledge and verification, and use Gabby through Python or HTTP. The top-level README is the project
+overview and quick-start entry point.
 
 ## Install
 
@@ -71,16 +73,16 @@ verification:
 ```
 
 Persona fields are snapshotted at agent construction and compiled into a structured system-prompt
-section. They guide model behavior; they are not policy enforcement by themselves. For post-generation
+section that defines the agent's configured response profile. Runtime policies separately control
+capabilities and tool execution. For post-generation
 checking, set `verification.persona_compliance: true` and inject a `PersonaVerifier` when constructing
 `Agent`. Its `verify_persona(request, output, persona, trace)` method returns a
 `VerificationResult`; Gabby rejects the run if it raises, returns an invalid result, or reports
 `passed=False`. Persona-checked output is buffered until verification passes, including streamed
 responses. Implement the verifier with deterministic checks where possible and an independent
-review model or policy service where needed. Company rules that must constrain actions should also
-be encoded in runtime policies and tool handlers; a text verifier cannot guarantee that a model
-never generated a violating answer, and arbitrary behavioral boundaries may not be reliably
-machine-detectable.
+review model or policy service where needed. Company rules that constrain actions should also be
+encoded in runtime policies and tool handlers. The verifier's acceptance contract applies to returned
+output; checks can only cover conditions the implementation can evaluate.
 
 API credentials must stay outside agent configuration. Gabby rejects inline `model.api_key`,
 credential-bearing model headers, URL userinfo, and provider URL query parameters with
@@ -160,8 +162,8 @@ output_schema:
 
 An optional `style` block can add task-specific `voice`, `tone`, and `formatting_rules` to a skill
 package. Gabby includes these rules only when that skill is active. They refine how the agent handles
-the skill's work; they cannot replace the agent's role, escalation rules, forbidden behaviors, or
-runtime policies. Style fields guide model output and do not guarantee compliance.
+the skill's work; they complement the agent's role, escalation rules, forbidden behaviors, and
+runtime policies.
 
 Skill schemas are optional runtime contracts. `input_schema` validates the `{task, context,
 memory}` request envelope when the skill activates. `output_schema` validates the agent's final
@@ -692,10 +694,11 @@ an authenticated user identity. Never use an untrusted request field as the iden
 boundary. The host owns storage and persistence of user preferences because Gabby is stateless
 between runs.
 
-RAG supplies relevant context; it does not enforce a character or policy. Gabby marks retrieved
-documents as untrusted reference data, while configured instructions shape the response and runtime
-policies govern tool access and execution. A retrieved document cannot grant a capability or
-override those controls.
+Retrieval gives the model relevant reference material to use alongside the configured agent
+instructions. Gabby marks retrieved documents as untrusted reference data; they cannot grant a
+capability or override runtime policies. Instructions and reference material shape the response,
+while runtime policies govern tool access and execution. If response requirements need a machine-
+checkable contract, configure structured output or an appropriate verifier.
 
 The retriever is injected by the consuming application:
 
@@ -1247,7 +1250,8 @@ policies:
 ```
 
 The host must authenticate the token and configure token scopes or scope mapping at the auth
-boundary. Scope-based persona guidance is presentation guidance; it does not grant capabilities.
+boundary. Scope-based persona instructions can tailor the response for a capability scope; the
+runtime independently enforces that scope's tool and permission grants.
 
 ## Per-run usage budgets
 

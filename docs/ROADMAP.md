@@ -2,11 +2,11 @@
 
 # Roadmap
 
-Gabby is an **Agent Runtime and Governance Framework**. It governs a configured agent's model and
-tool execution through instructions, skills, policies, approvals, verification, and bounded runtime
-contracts. It is designed to complement orchestration frameworks; it does not provide a competing
-multi-agent workflow builder. See the [project overview](index.md) and [architecture](ARCHITECTURE.md)
-for the current product boundary.
+Gabby is a **governed execution runtime for AI agents**. It connects model-driven tasks to explicit
+capabilities and applies policies, approvals, verification, and bounded execution around each run.
+It complements orchestration frameworks by providing a controlled runtime for the agent work they
+coordinate. See the [project overview](index.md) and [architecture](ARCHITECTURE.md) for the current
+product boundary.
 
 ## Available today
 
@@ -36,8 +36,9 @@ for the current product boundary.
 - Built-in file ingestion accepts `.txt`, `.log`, `.md`, and `.markdown`. It does not include PDF,
   OCR, office-document, email, archive, or structured-data parsers. See
   [ADR 0125](architecture/adr/0125-plain-text-markdown-ingestion.md).
-- Retrieval supplies reference context; it does not guarantee model behavior or enforce policy.
-  Instructions guide responses, while runtime policy and capability checks govern execution.
+- Instructions, skills, and retrieved references shape model responses. Runtime policies and
+  capability checks enforce tool access and execution controls; optional verifiers can reject outputs
+  that fail configured checks.
 - The service is single-tenant per instance. The host must authenticate callers and select
   user-specific configuration, retrieval scope, and storage.
 - Built-in persistence is SQLite and is intended for local or single-service use. Gabby does not

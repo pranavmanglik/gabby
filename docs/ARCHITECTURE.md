@@ -1,16 +1,15 @@
 -->
 
-# Gabby Agent Runtime and Governance Framework
+# Gabby: Governed Agent Execution Runtime
 
 **Status:** living architecture document for the pre-1.0 implementation. Accepted decisions and known limitations are recorded in the ADRs, roadmap, and [project scorecard](PROJECT_SCORECARD.md). Public extension contracts may change before v1.0; see [the extension API policy](EXTENSIONS.md).
 
 ## Product boundary
 
-Gabby is an agent runtime and governance framework. It gives developers a way to define agent
-capabilities and apply runtime governance to their execution: which tools are available,
-what policies constrain their use, where approval or verification is required, and how execution is
-bounded and observed. Its responsibility is to execute a configured agent request within those
-contracts and return a result.
+Gabby is a governed execution runtime for AI agents. Developers define an agent's capabilities and
+configure the controls around each run: which tools are available, what policies constrain their
+use, where approval or verification is required, and how execution is bounded and observed. Gabby
+then executes the configured request within those contracts and returns a result and optional trace.
 
 Gabby is complementary to agent orchestration frameworks such as LangChain, CrewAI, and IBM BeeAI.
 An application may use one of those frameworks to coordinate agents or workflows and use Gabby to
@@ -36,14 +35,12 @@ hosted organizational control plane: Gabby does not centrally manage teams, iden
 across deployed applications. The host remains responsible for deciding who may call a deployment
 and how separate users or tenants are isolated.
 
-Runtime composition places user-defined character instructions in the model context and applies runtime policies to tool access and execution. Instructions guide the generated response but do not guarantee its tone or content. Gabby does not train models, modify model weights, or load model adapters.
-
-Gabby's behavior is configured through runtime, global, agent, skill, and task instructions;
-retrieved material can provide user-scoped reference context, while policy and capability checks
-govern execution. The model generates the response, so instructions and retrieved context guide its
-behavior but do not guarantee it. Gabby does not provide model training, weight changes, or adapter
-loading. A container isolates execution; it does not by itself make agent development reproducible
-or reversible.
+Agent instructions, skills, and host-provided preferences or reference material shape the model's
+response. Gabby carries this context into the run and enforces configured controls over tools and
+execution. Optional output and persona verifiers can reject responses that fail their configured
+checks. The model still generates the content; Gabby does not train models, modify model weights, or
+load model adapters. A container isolates execution; it does not by itself make agent development
+reproducible or reversible.
 
 ## Proposed component model
 
@@ -67,12 +64,13 @@ Persistent, versioned configuration: name, model reference, environment referenc
 
 An optional structured `persona` mapping contains `role`, `tone`, `communication_style`,
 `escalation_rules`, and `forbidden_behaviors`. Resolution validates and freezes these values, then
-compiles them to an immutable prompt section. Persona instructions guide generation but are not
-executable policy. Optional post-generation persona checking uses the injected `PersonaVerifier`
+compiles them to an immutable prompt section. Persona instructions define the configured response
+profile in model context; they do not grant capabilities. Optional post-generation persona checking uses the injected `PersonaVerifier`
 when `verification.persona_compliance` is enabled; a missing verifier, verifier error, malformed
 result, timeout, or failed result rejects the run. The runtime buffers output until this check passes,
-including for SSE, so rejected content is not emitted as response text. This hook detects only what
-the host verifier can determine and does not guarantee non-generation of policy-violating content.
+including for SSE, so rejected content is not emitted as response text. The verifier enforces its
+configured acceptance check on returned output; its coverage depends on the checks implemented by
+the host.
 
 An optional `output_schema` sets a machine-readable final-response contract. The runtime prompts
 provider-neutrally, parses strict JSON, validates it locally, and returns the parsed value as result
