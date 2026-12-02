@@ -7,12 +7,14 @@
 
 ## Decision
 
-Gabby gives an agent its requested character through user-defined instructions, enforced by the AI
-enforcer within policies, tools, knowledge, approvals, verification, and execution pipelines. It does
-not train models, modify model weights, or load model adapters.
+The host defines an agent's role and response style through instructions, skills, and optional
+user-scoped context. Gabby carries this configuration into model requests and applies runtime
+policies to tool access and execution. Optional output and persona verifiers can reject responses
+that fail configured checks. The model generates the response; Gabby does not train models, modify
+model weights, or load model adapters.
 
 ## Rationale
 
-Agent character and behavior belong in explicit, inspectable runtime configuration and governance
-rules. This keeps Gabby's responsibility focused on enforcing those choices while executing the
-configured agent request.
+Agent behavior is configured explicitly, while capabilities and execution controls are enforced by
+the runtime. This gives hosts a clear way to shape model behavior and govern what an agent can do
+without claiming control over model weights or deterministic response generation.
