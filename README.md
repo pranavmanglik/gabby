@@ -4,9 +4,9 @@
 
 # Gabby
 
-**An Agent Runtime and Governance Framework**
+**A governed execution runtime for AI agents**
 
-Gabby enables developers to define agent capabilities, enforce tool-use policies, and execute model-driven tasks within explicit operational boundaries. It combines reusable agent and skill definitions with policy enforcement, human-in-the-loop approvals, bounded tool execution, and auditable traces—operating on a stateless runtime where the host application retains ownership of conversation history and durable state.
+Gabby turns model-driven agent workflows into controlled, inspectable executions. Define an agent’s capabilities, connect it to approved tools and skills, and apply runtime policies, approvals, execution limits, and optional verification around every run. Use the same runtime from Python or through an HTTP API, with the host application retaining ownership of identity, conversation history, and durable state.
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -21,9 +21,9 @@ Gabby enables developers to define agent capabilities, enforce tool-use policies
 
 ## About
 
-Gabby is for developers who need a consistent way to configure agent capabilities, govern tool access, and execute agent work. A host application supplies a request and any context or memory it wants the agent to use. Gabby validates the agent definition, applies its configured runtime contracts, executes model and tool calls within the configured bounds, and returns the output and optional trace. Execution state is temporary; persistence remains with the host by default.
+Gabby gives developers a clear runtime boundary for agent execution. A host application supplies a request and the context or memory it chooses to use. Gabby resolves the agent definition, enforces configured policies, runs model and tool calls within defined limits, and returns a result with an optional execution trace. This lets teams build agent workflows around explicit capabilities and observable controls while keeping application state in the host.
 
-To give an agent a requested character, the host defines its instructions and may supply user-scoped preferences or reference material. Gabby places that guidance in the model context while runtime policies enforce tool access and execution limits; the model still generates the response, so guidance alone cannot guarantee its tone or content. Gabby does not train models, modify model weights, or load model adapters.
+Shape an agent’s role and response style through its instructions, skills, and host-provided preferences or reference material. Gabby carries that context into each run and applies configured controls to tool access and execution. The model generates the response; Gabby supplies the governed runtime around it. It works with existing models and does not train them or modify their weights.
 
 Gabby is complementary to agent orchestration frameworks such as LangChain, CrewAI, and IBM BeeAI. Those frameworks help developers compose agents and workflows; Gabby focuses on the runtime boundary for a configured agent: enforcing tool permissions and policies, applying approvals and verification, bounding execution, and returning traceable results. Gabby does not aim to replace an application's orchestration layer. It can serve as the governed execution runtime for an agent or workflow selected and coordinated by the host application.
 
@@ -69,7 +69,7 @@ Optional prewarmed single-use containers are described in the
 [scaling guide](docs/SCALING_AND_OPERATIONS.md#prewarmed-sandbox-pools). Lightweight TypeScript,
 Go, and Rust HTTP/SSE clients are available under [sdks/](sdks/README.md).
 
-Gabby’s controls are not all enabled by default. Skill signing is optional, sandboxing requires explicit configuration, and host-provided tool handlers are trusted code unless a sandboxed implementation is supplied. Engine, operating-system, provider, and deployment behavior must be verified for the target environment. See the [threat model](docs/THREAT_MODEL.md), [scaling and operational tradeoffs](docs/SCALING_AND_OPERATIONS.md), and [current limitations](docs/PROJECT_SCORECARD.md).
+Controls are configurable to fit the deployment. Skill signing can be enabled, sandboxing requires explicit configuration, and host-provided tool handlers are trusted code unless a sandboxed implementation is supplied. The effective security boundary depends on the selected controls and target environment. See the [threat model](docs/THREAT_MODEL.md), [scaling and operational tradeoffs](docs/SCALING_AND_OPERATIONS.md), and [current limitations](docs/PROJECT_SCORECARD.md).
 
 ## Quick start
 
