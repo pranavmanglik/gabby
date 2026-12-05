@@ -11,8 +11,10 @@
 Applications may need to route one user request through a classifier, tenant-scoped retrieval,
 specialist agents, and a response synthesizer. Gabby provides a stateless HTTP/SSE API, typed
 request context, route authentication, scope-aware policies, per-run limits, and a Python client.
-Its product boundary leaves workflow choice, durable application state, and tenant routing to the
-host. `create_app()` serves one configured agent per service instance. `AgentTool` composition
+This host-owned pipeline keeps workflow choice, durable application state, and stage routing in the
+host. `create_app()` serves one configured agent per service instance; the optional
+`create_multi_tenant_app()` router can dispatch fixed tenant routes and model aliases but does not
+own workflow decisions or tenant data resources. `AgentTool` composition
 already supports a parent model invoking a child agent, but that is model-selected delegation rather
 than deterministic host-owned fan-out/fan-in.
 
@@ -38,8 +40,9 @@ Document and provide a reference example for host-owned multi-agent orchestratio
    revisions, and synthesize completed or partial results through a separate Gabby service.
 
 The reference does not add a general workflow engine or durable state to Gabby's runtime. It uses
-the existing versioned HTTP/SSE and Python client contracts. Each Gabby service remains configured
-for one agent. The host is responsible for distributed admission and leases, secret/key management,
+the existing versioned HTTP/SSE and Python client contracts. Each worker endpoint in this reference
+uses one configured agent; deployments that choose the optional router use fixed host-configured
+bindings. The host remains responsible for distributed admission and leases, secret/key management,
 workflow-wide budgets, retrieval authorization, side-effect idempotency, and final state retention.
 
 ## Security constraints

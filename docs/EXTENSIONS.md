@@ -116,8 +116,10 @@ reads the standard space-delimited `scope` claim or list-valued `scp` claim. Set
 `scope_mapping` to translate exact issuer scopes to one or more Gabby capabilities; unmapped issuer
 scopes are dropped when a mapping is configured. With no mapping, scopes pass through unchanged.
 Embedded hosts can pass `run_scopes` and `stream_scopes` to `create_app` for route-level
-authorization. The host still owns role/group claim mapping, per-user policy, issuer metadata
-discovery, revocation storage, and tenant routing. To enable request-time JWT revocation checks,
+authorization. The optional [`create_multi_tenant_app()` router](MULTI_TENANT_ROUTING.md) binds a
+verified tenant claim to fixed route and model aliases. The host still owns role/group claim mapping,
+per-user policy, issuer metadata discovery, revocation storage, and tenant-specific resource and
+data authorization. To enable request-time JWT revocation checks,
 inject a `TokenRevocationChecker`; Gabby then requires a bounded ASCII `jti` claim and checks it on
 every authenticated request, passing the configured issuer, token ID, and expiry to the checker. A
 revoked token is rejected. Checker failures and timeouts fail closed as authentication-unavailable

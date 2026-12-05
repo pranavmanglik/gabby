@@ -20,6 +20,12 @@ GABBY_API_TOKEN=... MODEL_API_KEY=... gabby serve ./agent.yaml \
   --max-response-bytes 4194304
 ```
 
+`gabby serve` does not expose tenant-route or model-alias selection. An embedded Python ASGI host
+can instead use [`create_multi_tenant_app()`](MULTI_TENANT_ROUTING.md) to dispatch among fixed,
+preconstructed tenant routes and model aliases. That router shares one process-level admission cap;
+it does not isolate host-provided tools, retrievers, credentials, or storage. Use tenant-specific
+resources and separate deployments when process isolation is required.
+
 `--max-request-bytes` bounds each accepted request body; the default is 1,000,000 bytes. Set the
 limit to match the largest context payload your clients need to submit. `--request-body-timeout`
 bounds the total time allowed to receive that body; its default is 30 seconds. An incomplete body
@@ -370,8 +376,8 @@ Gabby does not persist conversations or traces between runs by default.
 ## Readiness checklist
 
 Before exposing a service to production traffic, verify the actual deployment's TLS and
-authentication path, rate limiting, tenant routing, provider credentials, process limits, log/trace
-retention, database backups, and sandbox cleanup. Run live sandbox acceptance for each host/engine/
+authentication path, rate limiting, tenant route binding and data authorization, provider
+credentials, process limits, log/trace retention, database backups, and sandbox cleanup. Run live sandbox acceptance for each host/engine/
 adapter combination in use. Rehearse provider outage, container-daemon outage, SQLite restore,
 429 behavior, request cancellation, and service shutdown. Document how credentials and container
 images are rotated. See [ROADMAP.md](ROADMAP.md) for current evidence gaps.

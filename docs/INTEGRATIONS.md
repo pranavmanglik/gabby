@@ -7,8 +7,11 @@ orchestrator selects and schedules work; Gabby applies the selected agent's tool
 sandbox rules, payload filters, and configured output/persona checks.
 
 For a host-owned pipeline that coordinates multiple configured Gabby services, see the
-[host-orchestrated pipeline guide](HOST_ORCHESTRATED_PIPELINES.md). This keeps workflow state and
-tenant routing in the host and is distinct from `AgentTool` parent/child composition within a run.
+[host-orchestrated pipeline guide](HOST_ORCHESTRATED_PIPELINES.md). The host owns workflow state and
+stage decisions in that pattern. A service may also use the optional
+[`create_multi_tenant_app()` router](MULTI_TENANT_ROUTING.md) to dispatch fixed tenant routes and
+model aliases; this is not a workflow orchestrator or a resource-isolation boundary. Both patterns
+are distinct from `AgentTool` parent/child composition within a run.
 
 ## MCP
 

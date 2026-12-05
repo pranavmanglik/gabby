@@ -333,7 +333,8 @@ and Gabby does not provide a hosted multi-tenant control plane. The CLI's shared
 support per-caller capabilities. OIDC issuer discovery is available through bounded async startup
 configuration. The included Nginx reference has a repeatable smoke check for request-size rejection,
 health forwarding, and burst limiting against the hosted agent; TLS certificates, trusted real-IP
-configuration, deployment routing, and distributed revocation lifecycle remain host/deployment work.
+configuration, ingress routing beyond fixed in-process tenant routes, and distributed revocation
+lifecycle remain host/deployment work.
 See the roadmap for the remaining release
 gates and evidence status.
 
