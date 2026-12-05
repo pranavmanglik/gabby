@@ -58,8 +58,12 @@ instructions: |
 
 persona:
   role: Customer support assistant
+  goals:
+    - Identify the customer's issue and recommend the next support step.
   tone: Calm, respectful, and direct
   communication_style: Use plain language and ask one question at a time.
+  boundaries:
+    - Do not claim an order was changed without trusted tool evidence.
   escalation_rules:
     - Escalate suspected fraud to a human agent.
   forbidden_behaviors:
@@ -83,20 +87,24 @@ policies:
 
 verification:
   enabled: false
-  persona_compliance: false
+  persona_compliance: false # opt in to model review of each generated response
 ```
 
 Persona fields are snapshotted at agent construction and compiled into a structured system-prompt
 section. They guide model behavior; they are not policy enforcement by themselves. For post-generation
-checking, set `verification.persona_compliance: true` and inject a `PersonaVerifier` when constructing
-`Agent`. Its `verify_persona(request, output, persona, trace)` method returns a
-`VerificationResult`; Gabby rejects the run if it raises, returns an invalid result, or reports
-`passed=False`. Persona-checked output is buffered until verification passes, including streamed
-responses. Implement the verifier with deterministic checks where possible and an independent
-review model or policy service where needed. Company rules that must constrain actions should also
-be encoded in runtime policies and tool handlers; a text verifier cannot guarantee that a model
-never generated a violating answer, and arbitrary behavioral boundaries may not be reliably
-machine-detectable.
+checking, set `verification.persona_compliance: true`. Gabby uses its configured model through
+`ModelPersonaVerifier` unless a custom `PersonaVerifier` is injected. Its
+`verify_persona(request, output, persona, trace)` method returns a `VerificationResult`; Gabby
+rejects the run if the review errors, returns an invalid result, or reports `passed=False`.
+Persona-checked output is buffered until verification passes, including streamed responses. This
+adds a model call and is a probabilistic check, not a guarantee that a model never drifts. Company
+rules that must constrain actions should also be encoded in runtime policies and tool handlers.
+
+For plain-language agent creation, see the [custom persona builder guide](PERSONA_BUILDER.md). It
+uses the configured provider to draft a role, goals, tone, communication style, boundaries, and
+capability selection, then asks the model to review the draft. The result remains a draft until a
+person approves it. Model-generated tools and skills are restricted to the template's existing
+static allowlists; runtime policy checks still authorize each actual tool call.
 
 API credentials must stay outside agent configuration. Gabby rejects inline `model.api_key`,
 credential-bearing model headers, URL userinfo, and provider URL query parameters with

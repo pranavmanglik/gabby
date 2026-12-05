@@ -49,6 +49,22 @@ without credentials or network access.
   content-minimizing SQLite audit helper. The printed callback is only a stand-in for an authenticated
   reviewer interface.
 
+For a real model-backed persona flow, run:
+
+```sh
+GABBY_PERSONA_PROVIDER=ollama \
+GABBY_PERSONA_MODEL=qwen2.5:3b \
+uv run --no-sync python examples/persona_builder.py
+```
+
+[`persona_builder.py`](persona_builder.py) uses the selected model to draft and review a custom
+support persona, displays the result, and requires a human to type `APPROVE` before producing a
+candidate `AgentDefinition`. It does not activate the candidate or change organization policy.
+Choose `GABBY_PERSONA_PROVIDER=openai_compatible` and set `OPENAI_API_KEY` to use the default
+OpenAI endpoint, or configure `GABBY_PERSONA_BASE_URL` and `GABBY_PERSONA_API_KEY_ENV` for another
+compatible endpoint. `huggingface`, `anthropic`, and `gemini` use the provider adapters described in
+the [persona builder guide](../docs/PERSONA_BUILDER.md).
+
 For a real local database tool boundary, run:
 
 ```sh
