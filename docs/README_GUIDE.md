@@ -84,6 +84,12 @@ review model or policy service where needed. Company rules that constrain action
 encoded in runtime policies and tool handlers. The verifier's acceptance contract applies to returned
 output; checks can only cover conditions the implementation can evaluate.
 
+For plain-language agent creation, see the [custom persona builder guide](PERSONA_BUILDER.md). It
+uses the configured provider to draft a role, goals, tone, communication style, boundaries, and
+capability selection, then asks the model to review the draft. The result remains a draft until a
+person approves it. Model-generated tools and skills are restricted to the template's existing
+static allowlists; runtime policy checks still authorize each actual tool call.
+
 API credentials must stay outside agent configuration. Gabby rejects inline `model.api_key`,
 credential-bearing model headers, URL userinfo, and provider URL query parameters with
 credential-like names in YAML and in-memory `AgentDefinition` objects. Set

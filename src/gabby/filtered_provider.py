@@ -105,6 +105,7 @@ class FilteredModelProvider:
         temperature: float | None = None,
         timeout_seconds: float = 120,
         max_response_bytes: int | None = None,
+        response_format: dict[str, Any] | None = None,
     ) -> ModelResponse:
         filtered_messages, filtered_tools = await _apply_filters_request(
             self._filters,
@@ -119,6 +120,7 @@ class FilteredModelProvider:
             model=model,
             temperature=temperature,
             streaming=False,
+            response_format=response_format,
         )
         method = self._provider.complete
         kwargs: dict[str, Any] = {
@@ -130,6 +132,8 @@ class FilteredModelProvider:
         }
         if max_response_bytes is not None and _accepts_keyword(method, "max_response_bytes"):
             kwargs["max_response_bytes"] = max_response_bytes
+        if response_format is not None and _accepts_keyword(method, "response_format"):
+            kwargs["response_format"] = response_format
         response = await method(**kwargs)
         if not isinstance(response, ModelResponse):
             raise TypeError("model provider returned an invalid response object")
@@ -353,6 +357,7 @@ class FilteredModelProvider:
         model: str,
         temperature: float | None,
         streaming: bool,
+        response_format: dict[str, Any] | None = None,
     ) -> None:
         try:
             ensure_model_request_size(
@@ -363,6 +368,7 @@ class FilteredModelProvider:
                 max_bytes=self._max_request_bytes,
                 streaming=streaming,
                 supports_tool_choice=bool(getattr(self._provider, "supports_tool_choice", True)),
+                response_format=response_format,
             )
         except ModelRequestSizeError as exc:
             raise ValueError(
