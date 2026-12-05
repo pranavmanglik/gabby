@@ -28,3 +28,7 @@ The existing `create_app(agent, ...)` shape matches the initial tenant model. De
 multiple tenants must route requests to separately configured service instances. Authentication
 alone does not provide tenant authorization or isolation; hosted deployments remain responsible for
 service routing and instance separation.
+
+The optional fixed-route extension in [ADR 0131](0131-fixed-tenant-model-routes.md) permits an
+embedded host to serve several verified tenant routes in one process. It retains the requirement
+that host-owned tools, retrieval, credentials, storage, and traces enforce their own tenant boundary.

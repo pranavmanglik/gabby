@@ -223,12 +223,17 @@ class BodySizeLimitMiddleware:
         max_bytes: int,
         timeout_seconds: float = DEFAULT_REQUEST_BODY_TIMEOUT_SECONDS,
         run_capacity: _RunCapacity | None = None,
+        resumable_request_capacity: _RunCapacity | None = None,
     ) -> None:
         self.app = app
         self.max_bytes = max_bytes
         self.timeout_seconds = timeout_seconds
         self.run_capacity = run_capacity if run_capacity is not None else _RunCapacity(8)
-        self.resumable_request_capacity = _RunCapacity(self.run_capacity.limit)
+        self.resumable_request_capacity = (
+            resumable_request_capacity
+            if resumable_request_capacity is not None
+            else _RunCapacity(self.run_capacity.limit)
+        )
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -1126,6 +1131,9 @@ def create_app(
     run_scopes: tuple[str, ...] = (),
     stream_scopes: tuple[str, ...] = (),
     allow_unauthenticated: bool = False,
+    request_guard: Callable[[Request], None] | None = None,
+    shared_run_capacity: _RunCapacity | None = None,
+    shared_resumable_request_capacity: _RunCapacity | None = None,
 ) -> FastAPI:
     """Create the HTTP API around an already constructed agent.
 
@@ -1138,7 +1146,9 @@ def create_app(
     a host-owned backend implementing :class:`StreamJournal`. Gabby manages the SQLite journal's
     lifecycle; injected journal lifecycle remains with the host. ``warm_sandbox_pool_size`` can
     prestart single-use Linux containers for a workspace-free sandbox profile; the pool is owned by
-    this app's lifespan and each worker process has its own pool.
+    this app's lifespan and each worker process has its own pool. An optional ``request_guard``
+    runs after authentication and before agent execution; shared capacities let a routing host
+    apply one admission limit across several agent apps.
     """
     if (
         isinstance(max_request_bytes, bool)
@@ -1196,6 +1206,14 @@ def create_app(
     required_stream_scopes = _validate_required_scopes(stream_scopes, name="stream_scopes")
     if (required_run_scopes or required_stream_scopes) and authenticator is None:
         raise ValueError("run_scopes and stream_scopes require an authenticator")
+    if request_guard is not None and not callable(request_guard):
+        raise ValueError("request_guard must be callable")
+    if shared_run_capacity is not None and not isinstance(shared_run_capacity, _RunCapacity):
+        raise ValueError("shared_run_capacity must be a run capacity instance")
+    if shared_resumable_request_capacity is not None and not isinstance(
+        shared_resumable_request_capacity, _RunCapacity
+    ):
+        raise ValueError("shared_resumable_request_capacity must be a run capacity instance")
 
     run_timeout = agent.definition.policies.get("timeout_seconds", 120.0)
     active_session_ttl = max(float(stream_session_ttl_seconds), float(run_timeout) * 2 + 30)
@@ -1255,12 +1273,17 @@ def create_app(
                         owned_stream_journal.close()
 
     app = FastAPI(title="Gabby Agent API", version="1.0.0", lifespan=lifespan)
-    run_capacity = _RunCapacity(max_concurrent_runs)
+    run_capacity = (
+        shared_run_capacity
+        if shared_run_capacity is not None
+        else _RunCapacity(max_concurrent_runs)
+    )
     app.add_middleware(
         BodySizeLimitMiddleware,
         max_bytes=max_request_bytes,
         timeout_seconds=float(request_body_timeout_seconds),
         run_capacity=run_capacity,
+        resumable_request_capacity=shared_resumable_request_capacity,
     )
     app.add_middleware(ResponseSizeLimitMiddleware, max_bytes=max_response_bytes)
 
@@ -1326,6 +1349,8 @@ def create_app(
         payload: RunPayload,
         http_request: Request,
     ) -> Response:
+        if request_guard is not None:
+            request_guard(http_request)
         if agent_name != agent.definition.name:
             raise HTTPException(status_code=404, detail="agent not found")
         lease = http_request.scope.get("state", {}).get("_gabby_run_capacity_lease")
@@ -1434,6 +1459,8 @@ def create_app(
         idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
         last_event_id: Annotated[str | None, Header(alias="Last-Event-ID")] = None,
     ) -> StreamingResponse:
+        if request_guard is not None:
+            request_guard(http_request)
         if agent_name != agent.definition.name:
             raise HTTPException(status_code=404, detail="agent not found")
         capacity_state = http_request.scope.get("state", {})
