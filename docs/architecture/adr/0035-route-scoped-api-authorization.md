@@ -23,17 +23,20 @@ without trying to interpret roles or infer product permissions.
   all configured scopes and returns HTTP 403 before agent execution if the principal is missing any.
 - Keep requirements empty by default for compatibility. Scope checks require authentication and do
   not apply to the public `/health` route.
-- Leave issuer-specific role mapping, revocation storage/lifecycle, tenant routing,
-  and richer policy evaluation with the host or its identity provider. A host may inject the
-  bounded JWT revocation checker defined in [ADR 0043](0043-pluggable-jwt-revocation-check.md).
+- Leave issuer-specific role mapping, revocation storage/lifecycle, and richer policy evaluation
+  with the host or its identity provider. Tenant ownership and data authorization remain host
+  responsibilities; the later fixed-route dispatcher is described in
+  [ADR 0131](0131-fixed-tenant-model-routes.md). A host may inject the bounded JWT revocation
+  checker defined in [ADR 0043](0043-pluggable-jwt-revocation-check.md).
 
 ## Consequences
 
 Embedded services can enforce distinct run and stream permissions using either built-in
-authenticator without putting identity or scope claims into model context. The contract is
-single-tenant and deployment-configured; it does not make a token's issuer trustworthy or define
-which business capabilities a scope should represent. The CLI does not expose route scopes and
-continues to use its single bearer-token boundary.
+authenticator without putting identity or scope claims into model context. This ADR defines scope
+checks, not tenant data isolation; the optional router separately binds verified tenant IDs to
+fixed routes. Neither contract makes a token's issuer trustworthy or defines which business
+capabilities a scope should represent. The CLI does not expose route scopes and continues to use
+its single bearer-token boundary.
 
 ## Alternatives considered
 

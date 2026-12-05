@@ -8,6 +8,11 @@ and uses a read-only root filesystem, dropped capabilities, bounded CPU/memory/t
 probes, and a pod network policy. The service is an example deployment template; Kubernetes and
 cluster-specific acceptance has not been run by this repository.
 
+The manifest runs the single-agent CLI and does not configure tenant or model-alias dispatch. For an
+embedded ASGI application with fixed tenant routes, see the
+[`create_multi_tenant_app()` guide](MULTI_TENANT_ROUTING.md). That option shares a process and does
+not remove the need to scope tenant-owned tools and data resources.
+
 ## Prepare the cluster
 
 Install a NetworkPolicy-enforcing CNI and an NGINX Ingress Controller. The policy currently expects

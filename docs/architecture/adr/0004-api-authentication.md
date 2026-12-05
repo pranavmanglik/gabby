@@ -34,8 +34,10 @@ support hosted use without hard-coding one identity provider into the runtime.
 - Authentication provider failures fail closed with HTTP 503. Invalid or missing credentials get
   HTTP 401 with a Bearer challenge.
 - Revocation storage, TLS, rate limiting, and process supervision remain extension
-  or deployment responsibilities. The built-in authenticators do not provide multi-tenant identity
-  or authorization.
+  or deployment responsibilities. Authenticators do not isolate tenant resources or authorize
+  access to tenant data. The optional `create_multi_tenant_app()` router matches a configured route
+  to a verified `Principal.tenant_id`; hosts remain responsible for tenant-specific tools, storage,
+  and data authorization. See [ADR 0131](0131-fixed-tenant-model-routes.md).
 
 ## Consequences
 

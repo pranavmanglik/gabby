@@ -49,9 +49,14 @@ docker compose -f deploy/compose.yaml down
 
 Replace the example agent, skill, provider settings, image references, and resource bounds with
 deployment-owned values. Inject provider credentials and the API token through a secret manager.
-Keep TLS termination, request-rate and connection limits, tenant routing, process supervision,
-log and trace retention, and release image scanning at the deployment boundary. The included
-Compose file is a reference configuration, not evidence that a deployment has been certified.
+For this single-agent CLI configuration, keep TLS termination, request-rate and connection limits,
+external tenant routing, process supervision, log and trace retention, and release image scanning
+at the deployment boundary. The included Compose file is a reference configuration, not evidence
+that a deployment has been certified.
+
+This Compose setup runs the single-agent CLI. Serving several tenant routes or model aliases requires
+an embedded ASGI host built with [`create_multi_tenant_app()`](MULTI_TENANT_ROUTING.md); it is not a
+`gabby serve` setting. The host must still scope tools, retrieval, credentials, and storage by tenant.
 
 This image is intentionally for the hosted research example. Coding agents that use Gabby's
 container-backed shell and filesystem tools need a separately designed engine-control boundary.

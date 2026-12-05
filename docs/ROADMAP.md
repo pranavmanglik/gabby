@@ -12,6 +12,10 @@ product boundary.
 
 - Async-first Python runtime with synchronous wrappers, a versioned FastAPI service, and a stateless
   HTTP client. The host owns conversation history, user identity, and durable application state.
+- Optional embedded `create_multi_tenant_app()` routing for fixed tenant/route bindings with
+  host-configured model aliases. Selection is limited to registered agents; the host still owns
+  identity, tenant-specific resources, quotas, and workflow orchestration. See the
+  [multi-tenant routing guide](MULTI_TENANT_ROUTING.md).
 - Hosted model integrations for OpenAI-compatible endpoints, Ollama, Hugging Face Inference
   Providers, Anthropic Messages, and Gemini GenerateContent. Gabby does not train models, change
   model weights, or load model adapters.
@@ -26,8 +30,9 @@ product boundary.
 - Knowledge retrieval through injected retrievers, SQLite FTS5 lexical search and SQLite vector
   search, replaceable embedding and reranking providers, and built-in UTF-8 plain-text and Markdown
   ingestion. Specialized formats require a host-provided parser.
-- Explicit, stateless child-agent delegation through `AgentTool`. The host still owns orchestration,
-  routing, shared state, and coordination among agents.
+- Explicit, stateless child-agent delegation through `AgentTool`. The host still owns workflow
+  orchestration, shared state, and coordination among agents; the optional router dispatches only
+  fixed route/model bindings.
 
 ## Current boundaries
 

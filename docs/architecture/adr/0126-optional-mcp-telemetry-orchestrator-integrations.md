@@ -24,8 +24,10 @@ workflow ownership into the runtime, and must not imply that model instructions 
   its declared schema and is not described as proof of model behavior or hardware attestation.
 - LangGraph, CrewAI, and n8n integrations call the stateless HTTP/SSE API. They are transport helpers,
   not orchestration engines or zero-configuration deployment integrations.
-- The consuming host owns credentials, transport lifecycle, tenant routing, durable state,
-  telemetry retention, and shutdown of clients/exporters it creates.
+- The consuming host owns credentials, transport lifecycle, tenant-specific resource and data
+  authorization, durable state, telemetry retention, and shutdown of clients/exporters it creates.
+  Fixed request routing may use the optional router in [ADR 0131](0131-fixed-tenant-model-routes.md);
+  that router is not supplied by the MCP, telemetry, or orchestrator adapters.
 
 ## Consequences
 

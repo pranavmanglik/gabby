@@ -28,7 +28,7 @@ the process-local admission slot. Streaming cancellation is handled by the ASGI 
 the non-streaming route observes the ASGI disconnect while awaiting the run. A canceled request does
 not create persistent run state or support reconnect/resume.
 
-FastAPI provides the ASGI transport contract and schema documentation. Gabby provides a pluggable authenticator and a single-tenant bearer-token implementation at the service boundary (see ADR 0004). Tenant authorization, TLS termination, rate limiting, process supervision, and deployment-specific resource limits remain explicit host responsibilities.
+FastAPI provides the ASGI transport contract and schema documentation. Gabby provides a pluggable authenticator and a single-tenant bearer-token implementation at the service boundary (see ADR 0004). The optional fixed-route router can bind a verified tenant claim to configured routes; tenant-specific data authorization, TLS termination, rate limiting, process supervision, and deployment-specific resource limits remain host responsibilities. See [ADR 0131](0131-fixed-tenant-model-routes.md).
 
 ## Alternatives considered
 

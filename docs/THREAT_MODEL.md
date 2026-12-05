@@ -101,8 +101,9 @@ Before claiming hosted production readiness, the project should maintain evidenc
   isolation where applicable.
 - Deployment evidence that no host process mutates a mounted workspace during an agent run; component
   checks are defense in depth and not a substitute for workspace quiescence.
-- Authentication, TLS termination, rate limiting, tenant routing, secret handling, log/trace
-  retention, and recovery procedures in the actual deployment architecture.
+- Authentication, TLS termination, rate limiting, tenant provisioning and authorization for
+  host-owned resources, secret handling, log/trace retention, and recovery procedures in the actual
+  deployment architecture.
 - Image digest policy, verification of dependency/release provenance, and security response process.
 - Resource exhaustion including workspace disk growth, stuck synchronous callbacks, and concurrent
   request bursts.
