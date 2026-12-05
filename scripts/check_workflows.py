@@ -65,6 +65,19 @@ def main() -> int:
                 failures.append(f"CI platform job does not include the {runner} runner.")
         if "python-version: ${{ matrix.python-version }}" not in ci_platform:
             failures.append("CI platform job must run its supported Python version matrix.")
+        for required in (
+            "pytest tests --cov=gabby --cov-report=term-missing --junitxml=pytest-results.xml",
+            "pytest tests --junitxml=pytest-results.xml",
+            "name: Upload platform test results",
+            "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+            "name: pytest-results-${{ matrix.os }}-py${{ matrix.python-version }}",
+            "path: pytest-results.xml",
+        ):
+            if required not in ci_platform:
+                failures.append(
+                    f"CI platform job must run the full pytest suite and retain its results: "
+                    f"{required!r}."
+                )
         ci_sandbox = ci.partition("  sandbox-live:\n")[2].partition("  quality:\n")[0]
         for required in (
             "runs-on: ubuntu-24.04",
