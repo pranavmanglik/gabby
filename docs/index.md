@@ -44,7 +44,7 @@ to check before operating it.
 
     Install Gabby, configure an agent and run it through the Python or HTTP interface.
 
-    [User guide](README_GUIDE.md) · [HTTP client](CLIENT.md)
+    [User guide](README_GUIDE.md) · [HTTP client](CLIENT.md) · [Multi-tenant routes](MULTI_TENANT_ROUTING.md)
 
 -   **Understand the runtime**
 

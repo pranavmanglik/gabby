@@ -176,6 +176,7 @@ from .retrieval_evaluation import (
     load_retrieval_evaluation_dataset,
 )
 from .revocation import SQLiteTokenRevocationStore
+from .routing import TenantRoute, create_multi_tenant_app
 from .runtime import AgentStreamEvent, ExecutionResult, RunRequest, Runtime, StreamEventType
 from .sandbox import (
     EngineAdapter,
@@ -446,6 +447,8 @@ __all__ = [
     "sign_skill_package",
     "verify_skill_package_signature",
     "create_app",
+    "create_multi_tenant_app",
+    "TenantRoute",
     "ensure_model_request_size",
     "ensure_model_response_size",
     "ConfiguredSkillSelector",

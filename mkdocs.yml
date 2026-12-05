@@ -76,6 +76,7 @@ nav:
   - Start here:
       - User guide: README_GUIDE.md
       - HTTP client: CLIENT.md
+      - Multi-tenant model routing: MULTI_TENANT_ROUTING.md
       - Build and preview this site: BUILDING_DOCS.md
       - Examples: EXAMPLES.md
       - Integration checks: INTEGRATION_TESTS.md

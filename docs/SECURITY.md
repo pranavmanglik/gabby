@@ -21,3 +21,7 @@ The HTTP run endpoint requires an authenticator unless an embedded caller explic
 unauthenticated use. The built-in bearer-token authenticator is single-tenant and is not a substitute
 for tenant authorization or TLS. Do not expose an unauthenticated app publicly; provide a trusted
 authenticator and terminate TLS at the service boundary.
+
+The optional multi-tenant router requires an authenticator that supplies a verified tenant claim.
+It authorizes fixed route bindings but does not isolate host-provided tool handlers, retrievers,
+credentials, or storage; review those components before sharing a service process across tenants.

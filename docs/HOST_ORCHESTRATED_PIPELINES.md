@@ -5,7 +5,8 @@
 This guide describes Approach A: a host application owns workflow decisions and durable state,
 then calls several independently configured Gabby services for bounded agent work. Gabby remains
 the governed execution runtime for each agent. It does not become the workflow engine, identity
-provider, tenant router, or system of record. See [ADR 0130](architecture/adr/0130-host-orchestrated-multi-agent-pipelines.md)
+provider, or system of record. The optional [multi-tenant router](MULTI_TENANT_ROUTING.md) can
+dispatch configured routes within one process. See [ADR 0130](architecture/adr/0130-host-orchestrated-multi-agent-pipelines.md)
 and the [reference example](HOST_ORCHESTRATED_PIPELINES.md).
 
 Use this pattern when the application needs deterministic routing, parallel specialist calls,
@@ -16,9 +17,10 @@ AgentTool composition.
 
 ## Deployment layout
 
-`create_app()` serves one configured agent per service instance. Deploy one instance or service
-configuration for each role; do not point every endpoint at one service and expect it to switch
-YAML definitions based on caller input.
+`create_app()` serves one configured agent per service instance. This pipeline example deploys one
+service configuration per role. An embedded host may instead use `create_multi_tenant_app()` to
+serve several fixed tenant routes and model variants; request bodies still cannot select arbitrary
+YAML definitions or grant capabilities.
 
 ```text
 my-ai-platform/

@@ -38,8 +38,14 @@ both context-manager forms handle cleanup. Clients may provide a bearer token or
 for host-specific authentication integrations. The default response limit is 4 MiB and can be
 configured with `max_response_bytes`.
 
+For a tenant-bound route with several models, pass `tenant_id`, `route_name`, and a configured
+`model_alias` instead of `agent_name`. The client sends `X-Gabby-Model` on run and stream requests;
+`clone()` keeps the same route and alias. See the [multi-tenant routing guide](MULTI_TENANT_ROUTING.md)
+for the server configuration and authorization contract.
+
 Remote service URLs must use HTTPS. Plain HTTP is accepted only for loopback development services.
-The API client follows the service's `/v1/agents/{agent_name}/run` and `/stream` contracts and does
+The API client follows the service's `/v1/agents/{agent_name}/run` and `/stream` contracts, or the
+tenant-bound `/v1/tenants/{tenant_id}/routes/{route_name}/run` and `/stream` contracts, and does
 not automatically retry requests. For a stream that must survive network interruptions, pass a
 unique `idempotency_key` to `astream()` or `stream()`. Every yielded `StreamEvent` carries an
 `event_id`; after interruption, call the stream method again with the same request and key plus the

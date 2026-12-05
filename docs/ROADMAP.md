@@ -39,8 +39,9 @@ product boundary.
 - Instructions, skills, and retrieved references shape model responses. Runtime policies and
   capability checks enforce tool access and execution controls; optional verifiers can reject outputs
   that fail configured checks.
-- The service is single-tenant per instance. The host must authenticate callers and select
-  user-specific configuration, retrieval scope, and storage.
+- `gabby serve` and `create_app()` serve one agent per instance. The optional embedded
+  `create_multi_tenant_app()` binds several fixed routes to verified tenant claims and model
+  aliases; the host still owns identity, tenant-specific tools, retrieval, storage, and quotas.
 - Built-in persistence is SQLite and is intended for local or single-service use. Gabby does not
   ship PostgreSQL storage adapters.
 - MCP, OpenTelemetry, signed audit, and orchestrator adapters are optional integrations. They do not

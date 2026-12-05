@@ -19,6 +19,7 @@ from __future__ import annotations
 import asyncio
 import ipaddress
 import json
+import re
 from collections.abc import AsyncGenerator, AsyncIterator, Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -71,8 +72,11 @@ class GabbyClient:
     def __init__(
         self,
         base_url: str,
-        agent_name: str,
+        agent_name: str | None = None,
         *,
+        tenant_id: str | None = None,
+        route_name: str | None = None,
+        model_alias: str | None = None,
         bearer_token: str | None = None,
         headers: Mapping[str, str] | None = None,
         timeout: httpx.Timeout | float = 180.0,
@@ -100,8 +104,25 @@ class GabbyClient:
             is_loopback = host.lower() in {"localhost", "localhost."}
         if parsed.scheme == "http" and not is_loopback:
             raise ValueError("base_url must use HTTPS outside loopback")
-        if not isinstance(agent_name, str) or not agent_name.strip():
-            raise ValueError("agent_name must be a non-empty string")
+        if tenant_id is None and route_name is None:
+            if not isinstance(agent_name, str) or not agent_name.strip():
+                raise ValueError("agent_name must be a non-empty string")
+            if model_alias is not None:
+                raise ValueError("model_alias requires tenant_id and route_name")
+        else:
+            if agent_name is not None:
+                raise ValueError("agent_name cannot be combined with tenant_id or route_name")
+            for name, value in (("tenant_id", tenant_id), ("route_name", route_name)):
+                if (
+                    not isinstance(value, str)
+                    or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", value) is None
+                ):
+                    raise ValueError(f"{name} must be a URL-safe route identifier")
+            if model_alias is not None and (
+                not isinstance(model_alias, str)
+                or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", model_alias) is None
+            ):
+                raise ValueError("model_alias must be a URL-safe route identifier")
         if bearer_token is not None and (not isinstance(bearer_token, str) or not bearer_token):
             raise ValueError("bearer_token must be a non-empty string when provided")
         if (
@@ -126,6 +147,8 @@ class GabbyClient:
                 "last-event-id",
             }:
                 raise ValueError("headers must not contain duplicate or transport-controlled names")
+            if normalized == "x-gabby-model" and model_alias is not None:
+                raise ValueError("set model_alias or X-Gabby-Model in headers, not both")
             seen_headers.add(normalized)
             request_headers[name] = value
         if bearer_token is not None:
@@ -134,7 +157,10 @@ class GabbyClient:
             request_headers["Authorization"] = f"Bearer {bearer_token}"
 
         self._base_url = base_url.rstrip("/")
-        self._agent_name = quote(agent_name, safe="")
+        self._agent_name = quote(agent_name, safe="") if agent_name is not None else None
+        self._tenant_id = tenant_id
+        self._route_name = route_name
+        self._model_alias = model_alias
         self._headers = request_headers
         self._timeout = timeout
         self._max_response_bytes = max_response_bytes
@@ -149,7 +175,10 @@ class GabbyClient:
         """Create an independent client with the same connection settings and transport."""
         return GabbyClient(
             self._base_url,
-            unquote(self._agent_name),
+            unquote(self._agent_name) if self._agent_name is not None else None,
+            tenant_id=self._tenant_id,
+            route_name=self._route_name,
+            model_alias=self._model_alias,
             headers=self._headers,
             timeout=self._timeout,
             max_response_bytes=self._max_response_bytes,
@@ -171,7 +200,9 @@ class GabbyClient:
         url = self._url("run")
         payload = self._payload(input, context, memory, metadata, host_context, include_trace)
         client = self._get_client()
-        async with client.stream("POST", url, json=payload, headers=self._headers) as response:
+        async with client.stream(
+            "POST", url, json=payload, headers=self._request_headers()
+        ) as response:
             body = await self._read_bounded(response)
             self._raise_for_response(response, body)
         try:
@@ -229,7 +260,7 @@ class GabbyClient:
             raise ValueError("last_event_id requires a valid idempotency_key and numeric event ID")
         url = self._url("stream")
         payload = self._payload(input, context, memory, metadata, host_context, include_trace)
-        headers = dict(self._headers)
+        headers = self._request_headers()
         if idempotency_key is not None:
             headers["Idempotency-Key"] = idempotency_key
         if last_event_id is not None:
@@ -337,7 +368,17 @@ class GabbyClient:
         return self._client
 
     def _url(self, action: str) -> str:
+        if self._tenant_id is not None and self._route_name is not None:
+            return (
+                f"{self._base_url}/v1/tenants/{self._tenant_id}/routes/{self._route_name}/{action}"
+            )
         return f"{self._base_url}/v1/agents/{self._agent_name}/{action}"
+
+    def _request_headers(self) -> dict[str, str]:
+        headers = dict(self._headers)
+        if self._model_alias is not None:
+            headers["X-Gabby-Model"] = self._model_alias
+        return headers
 
     @staticmethod
     def _payload(
