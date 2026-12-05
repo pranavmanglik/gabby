@@ -18,12 +18,96 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import Any
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 ACTION = re.compile(r"^\s*(?:-\s+)?uses: [^@\s]+@([a-f0-9]{40})(?:\s+#.*)?$")
 LOCAL_WORKFLOW = re.compile(
     r"^\s*(?:-\s+)?uses: (\./\.github/workflows/[A-Za-z0-9_.-]+\.yml)(?:\s+#.*)?$"
 )
+
+LINUX_PYTEST_COMMAND = (
+    "uv run --no-sync pytest tests --cov=gabby "
+    "--cov-report=term-missing --junitxml=pytest-results.xml"
+)
+NON_LINUX_PYTEST_COMMAND = "uv run --no-sync pytest tests --junitxml=pytest-results.xml"
+PLATFORM_TEST_COMMANDS = {
+    LINUX_PYTEST_COMMAND: "runner.os == 'Linux'",
+    NON_LINUX_PYTEST_COMMAND: "runner.os != 'Linux'",
+}
+PLATFORM_RESULTS_ACTION = "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
+PLATFORM_RESULTS_NAME = "Upload platform test results"
+
+
+def platform_test_reporting_errors(platform_job: Any) -> list[str]:
+    """Validate that platform pytest steps and report uploads are enabled and paired."""
+    failures: list[str] = []
+    if not isinstance(platform_job, dict):
+        return ["CI platform job must be a mapping."]
+
+    steps = platform_job.get("steps")
+    if not isinstance(steps, list):
+        return ["CI platform job must define test and report upload steps."]
+
+    test_steps = [
+        step
+        for step in steps
+        if isinstance(step, dict) and isinstance(step.get("run"), str) and "pytest" in step["run"]
+    ]
+    if len(test_steps) != len(PLATFORM_TEST_COMMANDS):
+        failures.append("CI platform job must define exactly two platform pytest steps.")
+
+    for command, condition in PLATFORM_TEST_COMMANDS.items():
+        matches = [step for step in test_steps if step.get("run") == command]
+        if len(matches) != 1:
+            failures.append(f"CI platform job must define one pytest step for {condition!r}.")
+            continue
+        step = matches[0]
+        if step.get("if") != condition:
+            failures.append(f"CI platform pytest command must use condition {condition!r}.")
+        if step.get("continue-on-error") is True:
+            failures.append("CI platform pytest steps must fail the job when tests fail.")
+
+    upload_steps = [
+        step
+        for step in steps
+        if isinstance(step, dict)
+        and (
+            step.get("name") == PLATFORM_RESULTS_NAME or step.get("uses") == PLATFORM_RESULTS_ACTION
+        )
+    ]
+    if len(upload_steps) != 1:
+        failures.append("CI platform job must define one platform test results upload step.")
+        return failures
+
+    upload = upload_steps[0]
+    if upload.get("name") != PLATFORM_RESULTS_NAME:
+        failures.append("CI platform test results upload step must have its expected name.")
+    if upload.get("uses") != PLATFORM_RESULTS_ACTION:
+        failures.append("CI platform test results upload step must use the pinned artifact action.")
+    if upload.get("if") != "always()":
+        failures.append("CI platform test results upload step must run with if: always().")
+    if upload.get("continue-on-error") is True:
+        failures.append("CI platform test results upload failures must fail the job.")
+
+    inputs = upload.get("with")
+    if not isinstance(inputs, dict):
+        failures.append("CI platform test results upload step must define its artifact inputs.")
+        return failures
+    expected_inputs = {
+        "name": "pytest-results-${{ matrix.os }}-py${{ matrix.python-version }}",
+        "path": "pytest-results.xml",
+        "if-no-files-found": "error",
+        "retention-days": 14,
+    }
+    for field, expected in expected_inputs.items():
+        if inputs.get(field) != expected:
+            failures.append(
+                f"CI platform test results upload input {field!r} must be {expected!r}."
+            )
+    return failures
 
 
 def main() -> int:
@@ -50,7 +134,18 @@ def main() -> int:
     ci_path = workflow_dir / "ci.yml"
     if ci_path.is_file():
         ci = ci_path.read_text(encoding="utf-8")
+        try:
+            ci_config = yaml.safe_load(ci)
+        except yaml.YAMLError as error:
+            failures.append(f"CI workflow must be valid YAML: {error}.")
+            ci_config = {}
         ci_platform = ci.partition("  platform:\n")[2].partition("  quality:\n")[0]
+        platform_job = (
+            ci_config.get("jobs", {}).get("platform")
+            if isinstance(ci_config, dict) and isinstance(ci_config.get("jobs"), dict)
+            else None
+        )
+        failures.extend(platform_test_reporting_errors(platform_job))
         for version in ("3.11", "3.12", "3.13", "3.14"):
             if f'"{version}"' not in ci:
                 failures.append(f"CI does not test supported Python {version}.")

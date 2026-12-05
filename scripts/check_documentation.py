@@ -125,13 +125,33 @@ def markdown_errors(path: Path) -> list[str]:
             if "-->" in lines[index]:
                 heading_start = index + 1
                 break
+    if heading_start < len(lines) and lines[heading_start].strip() == "-->":
+        heading_start += 1
+        while heading_start < len(lines) and not lines[heading_start].strip():
+            heading_start += 1
     content_lines = [line.strip() for line in lines[heading_start:] if line.strip()]
     first = content_lines[0] if content_lines else ""
-    starts_with_h1 = first.startswith("# ") or (
-        path == ROOT / "README.md"
-        and first == '<div align="center">'
-        and len(content_lines) > 1
-        and content_lines[1].startswith("# ")
+    starts_with_h1 = (
+        first.startswith("# ")
+        or (
+            path == ROOT / "README.md"
+            and first == '<div align="center">'
+            and len(content_lines) > 1
+            and (
+                content_lines[1].startswith("# ")
+                or len(content_lines) > 2
+                and content_lines[1].startswith("<img ")
+                and content_lines[2].startswith("# ")
+            )
+        )
+        or (
+            path == ROOT / "docs" / "index.md"
+            and first == '<div class="gabby-docs-home" markdown>'
+            and len(content_lines) > 3
+            and content_lines[1] == '<div class="docs-home-hero" markdown>'
+            and content_lines[2].startswith('<div class="docs-home-eyebrow">')
+            and content_lines[3].startswith("# ")
+        )
     )
     if not starts_with_h1:
         errors.append(f"{path}: document must begin with an H1 heading")
