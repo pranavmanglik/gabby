@@ -47,6 +47,11 @@ Gabby is complementary to agent orchestration frameworks such as LangChain, Crew
 
 The runtime is asynchronous first, with synchronous convenience methods and a FastAPI service. The same agent definition can be used from Python or through the versioned HTTP API. Model providers, tools, retrieval, policy engines, verification, and tracing are replaceable through Python interfaces.
 
+Embedded applications can use `create_multi_tenant_app()` to serve named tenant routes, each with
+host-configured model aliases selected per request. The router requires a verified tenant claim and
+does not provision tenants or isolate host-owned tools and data stores. See the
+[multi-tenant routing guide](docs/MULTI_TENANT_ROUTING.md) for setup and security boundaries.
+
 Gabby governs agent execution inside the runtime. It is not a hosted multi-tenant control plane, an identity-management system, or the owner of application conversations and durable memory. Host applications remain responsible for caller identity, long-term state, and deployment-level isolation. See the [architecture](docs/ARCHITECTURE.md) and [threat model](docs/THREAT_MODEL.md) for these boundaries.
 
 ## Architecture
@@ -78,7 +83,7 @@ An agent definition composes a model, environment, skills, tools, knowledge sour
 | Tools and policies | Schema-validated tools, explicit permissions, JWT scope-based RBAC, approval hooks, bounded results, runtime policy enforcement |
 | Isolation | Optional per-run Docker or Podman sandboxing for supported shell/filesystem tools; configuration and host determine the effective boundary |
 | Knowledge | Bounded plain-text and Markdown ingestion, SQLite FTS5 and vector stores, hybrid retrieval contracts, pluggable embeddings and reranking |
-| Interfaces | Python API, FastAPI `/v1` run and SSE endpoints, generated TypeScript/Node.js, Go, and Rust clients |
+| Interfaces | Python API, FastAPI `/v1` run and SSE endpoints with optional embedded tenant/model routing, generated TypeScript/Node.js, Go, and Rust clients |
 | Observability | Structured execution traces and injectable event tracing |
 
 Review the [starter bundle pack](bundles/README.md) for source-reviewed support, SQL analyst, and
