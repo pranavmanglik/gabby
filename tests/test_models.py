@@ -25,6 +25,7 @@ import pytest
 from gabby.models import (
     HuggingFaceInferenceProvider,
     ModelError,
+    ModelRequestSizeError,
     ModelResponse,
     ModelResponseSizeError,
     ModelStreamDelta,
@@ -113,6 +114,42 @@ async def test_openai_compatible_provider_sends_tools_and_parses_response(
     assert result.content is None
     assert result.tool_calls[0]["function"]["name"] == "lookup"
     assert result.usage["prompt_tokens"] == 11
+
+
+@pytest.mark.asyncio
+async def test_openai_compatible_provider_sends_structured_response_format(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    requests: list[httpx.Request] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": '{"role":"assistant"}'}}]},
+        )
+
+    provider = _provider(respond, monkeypatch)
+    response_format = {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "persona_profile",
+            "strict": True,
+            "schema": {"type": "object", "properties": {"role": {"type": "string"}}},
+        },
+    }
+    try:
+        result = await provider.complete(
+            messages=[{"role": "user", "content": "Create a profile"}],
+            tools=[],
+            model="fake-model",
+            response_format=response_format,
+        )
+    finally:
+        await provider.aclose()
+
+    assert json.loads(requests[0].content)["response_format"] == response_format
+    assert result.content == '{"role":"assistant"}'
 
 
 @pytest.mark.asyncio
@@ -718,6 +755,15 @@ def test_model_request_and_response_bounds_reject_invalid_or_recursive_payloads(
             tools=[],
             model="small",
             temperature=None,
+            max_bytes=100,
+        )
+    with pytest.raises(ModelRequestSizeError, match="max_model_request_bytes"):
+        ensure_model_request_size(
+            messages=[],
+            tools=[],
+            model="small",
+            temperature=None,
+            response_format={"type": "json_schema", "schema": "x" * 256},
             max_bytes=100,
         )
     with pytest.raises(ModelResponseSizeError, match="recursive data"):

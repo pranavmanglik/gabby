@@ -140,6 +140,14 @@ from .models import (
 )
 from .orchestrators import crewai_tool, langgraph_node, n8n_request
 from .payload_filters import DefaultPayloadFilter, PayloadFilter, PayloadFilterError
+from .persona import (
+    ModelPersonaVerifier,
+    PersonaBuilder,
+    PersonaBuildError,
+    PersonaDraft,
+    PersonaProfile,
+    PersonaReview,
+)
 from .planning import (
     ExecutionPlan,
     ModelPlanner,
@@ -406,6 +414,12 @@ __all__ = [
     "VerificationResult",
     "Verifier",
     "PersonaVerifier",
+    "ModelPersonaVerifier",
+    "PersonaBuildError",
+    "PersonaBuilder",
+    "PersonaDraft",
+    "PersonaProfile",
+    "PersonaReview",
     "HostContext",
     "PayloadFilter",
     "PayloadFilterError",

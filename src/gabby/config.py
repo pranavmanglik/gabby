@@ -756,6 +756,8 @@ def resolve_agent_definition(
         if value:
             persona_sections.append(f"{label}: {value}")
     for key, label in (
+        ("goals", "Goals"),
+        ("boundaries", "Boundaries"),
         ("escalation_rules", "Escalation rules"),
         ("forbidden_behaviors", "Forbidden behaviors"),
     ):
@@ -1101,7 +1103,15 @@ def validate_agent_definition(definition: AgentDefinition) -> None:
         definition.persona,
         "persona",
         frozenset(
-            {"role", "tone", "communication_style", "escalation_rules", "forbidden_behaviors"}
+            {
+                "role",
+                "goals",
+                "tone",
+                "communication_style",
+                "boundaries",
+                "escalation_rules",
+                "forbidden_behaviors",
+            }
         ),
     )
     for key in ("role", "tone", "communication_style"):
@@ -1110,7 +1120,7 @@ def validate_agent_definition(definition: AgentDefinition) -> None:
             if not isinstance(value, str):
                 raise ConfigError(f"persona.{key} must be a string")
             _validate_text_bytes(f"persona.{key}", value, _MAX_AGENT_CONFIG_BYTES)
-    for key in ("escalation_rules", "forbidden_behaviors"):
+    for key in ("goals", "boundaries", "escalation_rules", "forbidden_behaviors"):
         if key in definition.persona:
             values = definition.persona[key]
             if not isinstance(values, list) or any(

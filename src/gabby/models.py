@@ -135,6 +135,7 @@ def ensure_model_request_size(
     max_bytes: int,
     streaming: bool = False,
     supports_tool_choice: bool = True,
+    response_format: Mapping[str, Any] | None = None,
 ) -> None:
     """Reject an oversized canonical provider request without building its full JSON body."""
     if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes < 1:
@@ -148,6 +149,8 @@ def ensure_model_request_size(
             payload["tool_choice"] = "auto"
     if temperature is not None:
         payload["temperature"] = temperature
+    if response_format is not None:
+        payload["response_format"] = response_format
 
     encoder = json.JSONEncoder(
         ensure_ascii=False,
@@ -240,6 +243,7 @@ async def complete_with_response_limit(
     temperature: float | None,
     timeout_seconds: float,
     max_response_bytes: int,
+    response_format: Mapping[str, Any] | None = None,
 ) -> ModelResponse:
     """Call a provider with its native response cap when supported, then validate its result."""
     complete = provider.complete
@@ -252,6 +256,8 @@ async def complete_with_response_limit(
     }
     if _method_accepts_keyword(complete, "max_response_bytes"):
         kwargs["max_response_bytes"] = max_response_bytes
+    if response_format is not None and _method_accepts_keyword(complete, "response_format"):
+        kwargs["response_format"] = response_format
     response = await complete(**kwargs)
     if not isinstance(response, ModelResponse):
         raise ModelError("Model provider returned an invalid response object")
@@ -441,6 +447,7 @@ class OpenAICompatibleProvider:
         temperature: float | None = None,
         timeout_seconds: float = 120,
         max_response_bytes: int = DEFAULT_MAX_MODEL_RESPONSE_BYTES,
+        response_format: Mapping[str, Any] | None = None,
     ) -> ModelResponse:
         """Request and validate a non-streamed chat completion."""
         _validate_response_limit(max_response_bytes)
@@ -452,6 +459,8 @@ class OpenAICompatibleProvider:
                 payload["tool_choice"] = "auto"
         if temperature is not None:
             payload["temperature"] = temperature
+        if response_format is not None:
+            payload["response_format"] = response_format
         headers = {"Content-Type": "application/json", **self.extra_headers}
         if key:
             headers["Authorization"] = f"Bearer {key}"
