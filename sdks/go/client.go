@@ -66,6 +66,7 @@ type Client struct {
 }
 
 const maxSSELineBytes = 4 * 1024 * 1024
+const maxSSEEventBytes = 4 * 1024 * 1024
 
 func New(baseURL, agentName string) (*Client, error) {
 	parsed, err := url.Parse(baseURL)
@@ -155,14 +156,16 @@ func (c *Client) Stream(ctx context.Context, body Request, idempotencyKey, lastE
 		scanner := bufio.NewScanner(response.Body)
 		scanner.Buffer(make([]byte, 4096), maxSSELineBytes)
 		var data []string
+		dataBytes := 0
 		var eventID string
 		flush := func() error {
 			if len(data) == 0 { eventID = ""; return nil }
 			var event Event
 			if err := json.Unmarshal([]byte(strings.Join(data, "\n")), &event); err != nil { return err }
+			if event.Type == "" || event.Data == nil { return fmt.Errorf("invalid Gabby SSE event schema") }
 			event.ID = eventID
 			select { case events <- event: case <-ctx.Done(): return ctx.Err() }
-			data = nil; eventID = ""; return nil
+			data = nil; dataBytes = 0; eventID = ""; return nil
 		}
 		for scanner.Scan() {
 			line := scanner.Text()
@@ -170,7 +173,13 @@ func (c *Client) Stream(ctx context.Context, body Request, idempotencyKey, lastE
 			if strings.HasPrefix(line, ":") { continue }
 			field, value, _ := strings.Cut(line, ":")
 			value = strings.TrimPrefix(value, " ")
-			switch field { case "data": data = append(data, value); case "id": eventID = value }
+			switch field {
+			case "data":
+				dataBytes += len(value) + 1
+				if dataBytes > maxSSEEventBytes { errors <- fmt.Errorf("Gabby SSE event exceeded the 4 MiB limit"); return }
+				data = append(data, value)
+			case "id": eventID = value
+			}
 		}
 		if err := scanner.Err(); err != nil { errors <- err; return }
 		if err := flush(); err != nil { errors <- err }
@@ -180,9 +189,27 @@ func (c *Client) Stream(ctx context.Context, body Request, idempotencyKey, lastE
 
 func decodeError(response *http.Response) error {
 	defer response.Body.Close()
-	var envelope struct { Detail struct { Error string `json:"error"`; ErrorType string `json:"error_type"` } `json:"detail"` }
+	var envelope struct {
+		Detail json.RawMessage `json:"detail"`
+		Error string `json:"error"`
+		ErrorType string `json:"error_type"`
+	}
 	limited := io.LimitReader(response.Body, 64*1024)
 	if err := json.NewDecoder(limited).Decode(&envelope); err != nil { return &Error{StatusCode: response.StatusCode, ErrorType: "HTTPError", Message: response.Status} }
-	if envelope.Detail.ErrorType == "" { envelope.Detail.ErrorType = "HTTPError" }
-	return &Error{StatusCode: response.StatusCode, ErrorType: envelope.Detail.ErrorType, Message: envelope.Detail.Error}
+	if len(envelope.Detail) > 0 {
+		var detail struct {
+			Error string `json:"error"`
+			ErrorType string `json:"error_type"`
+		}
+		if json.Unmarshal(envelope.Detail, &detail) == nil {
+			envelope.Error = detail.Error
+			envelope.ErrorType = detail.ErrorType
+		} else {
+			var message string
+			if json.Unmarshal(envelope.Detail, &message) == nil { envelope.Error = message }
+		}
+	}
+	if envelope.ErrorType == "" { envelope.ErrorType = "HTTPError" }
+	if envelope.Error == "" { envelope.Error = response.Status }
+	return &Error{StatusCode: response.StatusCode, ErrorType: envelope.ErrorType, Message: envelope.Error}
 }

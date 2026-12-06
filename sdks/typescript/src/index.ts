@@ -15,6 +15,30 @@
 /** Generated lightweight client for Gabby's versioned HTTP and SSE API. */
 
 export type JsonObject = Record<string, unknown>;
+const MAX_SSE_EVENT_BYTES = 4 * 1024 * 1024;
+
+function utf8ByteLength(value: string): number {
+  let byteLength = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= 0x7f) {
+      byteLength += 1;
+    } else if (code <= 0x7ff) {
+      byteLength += 2;
+    } else if (
+      code >= 0xd800 && code <= 0xdbff &&
+      index + 1 < value.length &&
+      value.charCodeAt(index + 1) >= 0xdc00 &&
+      value.charCodeAt(index + 1) <= 0xdfff
+    ) {
+      byteLength += 4;
+      index += 1;
+    } else {
+      byteLength += 3;
+    }
+  }
+  return byteLength;
+}
 
 export interface RunRequest {
   input: string;
@@ -134,9 +158,70 @@ export class GabbyClient {
     if (!response.ok) throw await this.toError(response);
     if (!response.body) throw new Error("Gabby returned an empty SSE body");
     const reader = response.body.getReader();
-    const decoder = new TextDecoder();
+    const decoder = new TextDecoder("utf-8", { fatal: true });
     let buffer = "";
+    let bufferBytes = 0;
+    let pendingCarriageReturn = false;
     let completed = false;
+
+    const append = (text: string): void => {
+      if (!text) return;
+      const additionalBytes = utf8ByteLength(text);
+      if (bufferBytes + additionalBytes > MAX_SSE_EVENT_BYTES) {
+        throw new Error("Gabby SSE event exceeded the 4 MiB limit");
+      }
+      buffer += text;
+      bufferBytes += additionalBytes;
+    };
+
+    const completeEvent = (): StreamEvent | undefined => {
+      const block = buffer.slice(0, -2);
+      buffer = "";
+      bufferBytes = 0;
+      return parseSseBlock(block);
+    };
+
+    function* consumeText(text: string, final = false): Generator<StreamEvent> {
+      let segmentStart = 0;
+      for (let index = 0; index < text.length; index += 1) {
+        const character = text[index];
+        if (pendingCarriageReturn) {
+          append("\n");
+          pendingCarriageReturn = false;
+          if (buffer.endsWith("\n\n")) {
+            const event = completeEvent();
+            if (event) yield event;
+          }
+          if (character === "\n") {
+            segmentStart = index + 1;
+            continue;
+          }
+        }
+        if (character === "\r") {
+          append(text.slice(segmentStart, index));
+          pendingCarriageReturn = true;
+          segmentStart = index + 1;
+        } else if (character === "\n") {
+          append(text.slice(segmentStart, index));
+          append("\n");
+          segmentStart = index + 1;
+          if (buffer.endsWith("\n\n")) {
+            const event = completeEvent();
+            if (event) yield event;
+          }
+        }
+      }
+      append(text.slice(segmentStart));
+      if (final && pendingCarriageReturn) {
+        append("\n");
+        pendingCarriageReturn = false;
+        if (buffer.endsWith("\n\n")) {
+          const event = completeEvent();
+          if (event) yield event;
+        }
+      }
+    }
+
     try {
       while (true) {
         const { done, value } = await reader.read();
@@ -144,17 +229,9 @@ export class GabbyClient {
           completed = true;
           break;
         }
-        buffer += decoder.decode(value, { stream: true });
-        buffer = buffer.replace(/\r\n/g, "\n");
-        let boundary: number;
-        while ((boundary = buffer.indexOf("\n\n")) >= 0) {
-          const block = buffer.slice(0, boundary);
-          buffer = buffer.slice(boundary + 2);
-          const event = parseSseBlock(block);
-          if (event) yield event;
-        }
+        yield* consumeText(decoder.decode(value, { stream: true }));
       }
-      buffer = (buffer + decoder.decode()).replace(/\r\n/g, "\n");
+      yield* consumeText(decoder.decode(), true);
       const finalEvent = parseSseBlock(buffer);
       if (finalEvent) yield finalEvent;
     } finally {
@@ -171,11 +248,15 @@ export class GabbyClient {
 
   private async toError(response: Response): Promise<GabbyError> {
     try {
-      const body = (await response.json()) as { detail?: { error?: string; error_type?: string } };
+      const body: unknown = await response.json();
+      const envelope = typeof body === "object" && body !== null ? body as Record<string, unknown> : {};
+      const detail = envelope.detail;
+      const fields = typeof detail === "object" && detail !== null ? detail as Record<string, unknown> : envelope;
       return new GabbyError(
         response.status,
-        body.detail?.error_type ?? "HTTPError",
-        body.detail?.error ?? response.statusText,
+        typeof fields.error_type === "string" ? fields.error_type : "HTTPError",
+        typeof fields.error === "string" ? fields.error :
+          typeof detail === "string" ? detail : response.statusText,
       );
     } catch {
       return new GabbyError(response.status, "HTTPError", response.statusText);
@@ -195,7 +276,17 @@ function parseSseBlock(block: string): StreamEvent | undefined {
     if (field === "id") eventId = value;
   }
   if (!data.length) return undefined;
-  const event = JSON.parse(data.join("\n")) as StreamEvent;
-  if (eventId !== undefined) event.event_id = eventId;
-  return event;
+  const event: unknown = JSON.parse(data.join("\n"));
+  if (
+    typeof event !== "object" || event === null || Array.isArray(event) ||
+    typeof (event as Record<string, unknown>).type !== "string" ||
+    typeof (event as Record<string, unknown>).data !== "object" ||
+    (event as Record<string, unknown>).data === null ||
+    Array.isArray((event as Record<string, unknown>).data)
+  ) {
+    throw new TypeError("Gabby SSE event did not match the public event schema");
+  }
+  const parsed = event as StreamEvent;
+  if (eventId !== undefined) parsed.event_id = eventId;
+  return parsed;
 }

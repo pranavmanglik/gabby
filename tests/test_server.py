@@ -929,7 +929,7 @@ async def test_fastapi_sse_stream_emits_typed_events_and_completion() -> None:
 
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
-    assert "Cache-Control" in response.headers and response.headers["cache-control"] == "no-cache"
+    assert "Cache-Control" in response.headers and response.headers["cache-control"] == "no-store"
     assert "event: run_started\n" in response.text
     assert 'event: text_delta\ndata: {"type":"text_delta","data":{"text":"o"}}' in response.text
     assert "event: completed\n" in response.text
