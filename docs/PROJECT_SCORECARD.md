@@ -17,20 +17,37 @@ truth for the **historical** assessment below. Validate it and this report with
 `python scripts/check_scorecard.py`; CI runs the same check. The historical weighted percentage is
 not a current v0.1.0 readiness rating.
 
-## Current v0.1.0 status (2026-12-06)
+## Current v0.1.0 status (2026-12-07)
 
 | Capability class | Evidence on the merged main tree | Remaining release evidence |
 |---|---|---|
-| Core | Stateless runtime, policy-checked tool loop, Python/API contracts, local retrieval, and source skills are implemented. The latest local Linux Python 3.14 suite completed with 1,709 passed and 27 skipped; the earlier coverage run recorded 90.21%. | Complete the configured Python and OS matrix on the release commit and review failures before tagging. |
+| Core | Stateless runtime, policy-checked tool loop, Python/API contracts, local retrieval, and source skills are implemented. The merged beta-version commit passed all 12 Python platform jobs, four quality jobs, and a non-publishing release rehearsal with distribution attestations. | Repeat and review the gates on the future stable-version release commit before tagging. |
 | Optional | Authentication, signing, sandboxing, MCP, tracing, audit, embedded routing, and host extensions have implementations and configuration guides. Starter source packs validate; temporary-key package verification and installation passed locally. | Verify the actual published assets against a separately trusted publisher key; run deployment-specific security and integration acceptance. |
-| Experimental | Generated TypeScript, Go, and Rust SDK sources, warm sandbox pool, starter packs, and public interfaces outside the named beta-supported v0.1.x set are present. CI and tagged-release workflows contain SDK, sandbox, Compose, ingress, and packaging gates. | Record passing hosted runs for the exact release commit and live acceptance for each claimed provider, platform, engine, and deployment. Workflow configuration alone is not execution evidence. |
+| Experimental | Generated TypeScript, Go, and Rust SDK sources, warm sandbox pool, starter packs, and public interfaces outside the named beta-supported v0.1.x set are present. The merged beta-version commit passed hosted SDK, Linux sandbox, and Compose/Nginx gates in both CI and the release rehearsal. | Repeat the gates on the future stable-version release commit and run live acceptance for each claimed provider, platform, engine, and deployment. |
 | Host-owned | Gabby exposes hooks and reference deployments for authentication, tenant routing, storage, retrieval, approvals, and telemetry. | The application must supply identity, tenant-safe resources, credentials, durable state, fleet-wide quotas, TLS, monitoring, and operational response. |
 
 See the [feature classification](FEATURES.md#capability-classification),
 [v0.1.x contract](API_STABILITY.md), and [roadmap](ROADMAP.md). No current weighted readiness score
 has been assigned; the percentages below remain a dated assessment.
 
-### Release evidence reviewed on 2026-12-06
+### Release evidence reviewed on 2026-12-07
+
+Merged `main` commit `114aed24b95ce275b1a591be64641384342c5f74` passed
+[CI](https://github.com/undreamt-oss/GabbyAI/actions/runs/47689681697),
+[CodeQL](https://github.com/undreamt-oss/GabbyAI/actions/runs/47689681676), and
+[OpenSSF Scorecard](https://github.com/undreamt-oss/GabbyAI/actions/runs/47689681726).
+Its manual [Release rehearsal](https://github.com/undreamt-oss/GabbyAI/actions/runs/47690128079)
+passed the 12 Python platform jobs, four quality jobs, TypeScript/Go/Rust SDK checks, live Linux
+Docker/Podman sandbox checks, Compose/Nginx validation, distribution build, clean-target wheel
+import, and provenance and runtime SBOM attestation jobs. The downloaded wheel and source archive
+passed `scripts/check_package.py`; `gh attestation verify` accepted both distributions' SLSA
+provenance and CycloneDX SBOM attestations. Provenance identifies the same merged commit and
+rehearsal run. The downloaded CycloneDX 1.5 SBOM identifies `gabby-ai` version `0.1.0b5` and 26
+dependency components. The PyPI `publish` and GitHub `release-assets` jobs were skipped. This is
+pre-release evidence for a beta-version commit, not verification of the future stable release
+commit, the external publisher settings, or any production deployment.
+
+### Earlier release evidence reviewed on 2026-12-06
 
 The merged readiness commit `0c19cdf5f2526eed4302a6a3ec9505c2d40733f7` exposed a
 [Windows Python 3.14 CI failure](https://github.com/undreamt-oss/GabbyAI/actions/runs/47676773911)
