@@ -633,6 +633,8 @@ def test_cli_serve_forwards_bounded_options_and_token_from_environment(
         "request_body_timeout_seconds": 12.5,
         "max_response_bytes": 4096,
         "max_concurrent_runs": 4,
+        "max_requests_per_minute": 120,
+        "expose_docs": False,
         "warm_sandbox_pool_size": 0,
         "max_resumable_streams": None,
         "stream_session_ttl_seconds": 600.0,
