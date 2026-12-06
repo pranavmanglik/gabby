@@ -21,7 +21,7 @@ not a current v0.1.0 readiness rating.
 
 | Capability class | Evidence on the merged main tree | Remaining release evidence |
 |---|---|---|
-| Core | Stateless runtime, policy-checked tool loop, Python/API contracts, local retrieval, and source skills are implemented. The latest local Linux Python 3.14 coverage run on the Task 6 tree completed with 1,708 passed, 27 skipped, and 90.21% coverage; that tree matches the merged main commit. | Complete the configured Python and OS matrix on the release commit and review failures before tagging. |
+| Core | Stateless runtime, policy-checked tool loop, Python/API contracts, local retrieval, and source skills are implemented. The latest local Linux Python 3.14 suite completed with 1,709 passed and 27 skipped; the earlier coverage run recorded 90.21%. | Complete the configured Python and OS matrix on the release commit and review failures before tagging. |
 | Optional | Authentication, signing, sandboxing, MCP, tracing, audit, embedded routing, and host extensions have implementations and configuration guides. Starter source packs validate; temporary-key package verification and installation passed locally. | Verify the actual published assets against a separately trusted publisher key; run deployment-specific security and integration acceptance. |
 | Experimental | Generated TypeScript, Go, and Rust SDK sources, warm sandbox pool, starter packs, and public interfaces outside the named beta-supported v0.1.x set are present. CI and tagged-release workflows contain SDK, sandbox, Compose, ingress, and packaging gates. | Record passing hosted runs for the exact release commit and live acceptance for each claimed provider, platform, engine, and deployment. Workflow configuration alone is not execution evidence. |
 | Host-owned | Gabby exposes hooks and reference deployments for authentication, tenant routing, storage, retrieval, approvals, and telemetry. | The application must supply identity, tenant-safe resources, credentials, durable state, fleet-wide quotas, TLS, monitoring, and operational response. |
@@ -39,8 +39,14 @@ the finished flag afterward and stop before replaying the final events. The foll
 branch reads both values from one SQLite statement and keeps PyPI publishing gated on successful
 release asset packaging. Its local Linux/Python 3.14 suite passed with **1,709 passed and 27
 opt-in skips**, including a deterministic replay regression; Ruff, mypy, workflow checks, and
-package archive checks passed. These changes require their own PR CI before they count as verified
-across the supported matrix.
+package archive checks passed. The follow-up merged commit
+`2b5eaa87262c7b72dffde86b8c0dce6ad7ecca1f` has successful
+[CI](https://github.com/undreamt-oss/GabbyAI/actions/runs/47678729968),
+[CodeQL](https://github.com/undreamt-oss/GabbyAI/actions/runs/47678730012), and
+[OpenSSF Scorecard](https://github.com/undreamt-oss/GabbyAI/actions/runs/47678729870) runs.
+The CI run passed its 12 Python platform jobs, quality checks, live Linux Docker/Podman sandbox,
+Compose/Nginx, and TypeScript, Go, and Rust SDK jobs. It is still a beta-version commit rather
+than the exact stable release commit, and its push did not run the tag-only attestation jobs.
 
 The merged `main` commit `0570c2316cfb9b96477491ab498fecee60fd2774` has successful
 [CI](https://github.com/undreamt-oss/GabbyAI/actions/runs/47662664638),

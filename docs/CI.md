@@ -48,5 +48,7 @@ does not establish the macOS or Windows engine behavior. Provider-backed integra
 also opt-in because they require credentials, service access, and may incur charges.
 
 Release operators should review the current run's platform, quality, SDK, sandbox, deployment,
-dependency-audit, and package-attestation results before publishing. See [Releasing](RELEASING.md)
-for the tag and PyPI procedure.
+dependency-audit, and package-attestation results before publishing. The Release workflow can be
+run manually on `main` to exercise those checks and attest candidate distributions without a tag
+or publication; its PyPI and GitHub release jobs run only for version-tag pushes. See
+[Releasing](RELEASING.md) for the rehearsal and tag procedures.
