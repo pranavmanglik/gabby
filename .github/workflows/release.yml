@@ -40,20 +40,6 @@ jobs:
           path: dist/starter-bundles/
           if-no-files-found: error
           retention-days: 90
-      - name: Attach starter bundles to the GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mapfile -d '' assets < <(find dist/starter-bundles -type f -print0)
-          if [[ "${#assets[@]}" -eq 0 ]]; then
-            echo "No starter bundle assets were generated" >&2
-            exit 1
-          fi
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
-          else
-            gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --generate-notes
-          fi
 
   platform:
     runs-on: ${{ matrix.os }}
@@ -208,7 +194,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -219,16 +205,12 @@ jobs:
           tar -czf "dist/client-sdks/gabby-typescript-sdk-${GITHUB_REF_NAME}.tar.gz" -C sdks/typescript .
           tar -czf "dist/client-sdks/gabby-go-sdk-${GITHUB_REF_NAME}.tar.gz" -C sdks/go .
           tar --exclude=./target -czf "dist/client-sdks/gabby-rust-sdk-${GITHUB_REF_NAME}.tar.gz" -C sdks/rust .
-      - name: Attach client SDK archives to the GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mapfile -d '' assets < <(find dist/client-sdks -type f -print0)
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "${assets[@]}" --clobber
-          else
-            gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --generate-notes
-          fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: gabby-client-sdks
+          path: dist/client-sdks/
+          if-no-files-found: error
+          retention-days: 90
 
   publish:
     needs: build
@@ -246,3 +228,36 @@ jobs:
           name: gabby-distributions
           path: dist/
       - uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
+
+  release-assets:
+    needs: [publish, client-sdks, starter-bundles]
+    if: ${{ always() && needs.publish.result == 'success' && needs.client-sdks.result == 'success' && (needs.starter-bundles.result == 'success' || needs.starter-bundles.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@fd7ae8fda6dc16277a9ffbc91cdb0eedf156e912 # v7.0.0
+        with:
+          name: gabby-distributions
+          path: dist/distributions/
+      - uses: actions/download-artifact@fd7ae8fda6dc16277a9ffbc91cdb0eedf156e912 # v7.0.0
+        with:
+          name: gabby-client-sdks
+          path: dist/client-sdks/
+      - if: ${{ needs.starter-bundles.result == 'success' }}
+        uses: actions/download-artifact@fd7ae8fda6dc16277a9ffbc91cdb0eedf156e912 # v7.0.0
+        with:
+          name: gabby-signed-starter-bundles-${{ github.ref_name }}
+          path: dist/starter-bundles/
+      - name: Create the immutable GitHub release with all assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME already exists; immutable releases cannot accept assets" >&2
+            exit 1
+          fi
+          mapfile -d '' assets < <(find dist -type f -print0)
+          test "${#assets[@]}" -gt 0
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --generate-notes

@@ -23,12 +23,14 @@ ROOT = Path(__file__).resolve().parents[1]
 EXCLUDED_DIRS = {
     ".git",
     ".venv",
+    ".venv-docs",
     ".pytest_cache",
     ".ruff_cache",
     ".mypy_cache",
     "build",
     "dist",
     "node_modules",
+    "site",
     "target",
     "__pycache__",
 }

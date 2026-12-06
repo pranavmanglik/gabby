@@ -360,8 +360,15 @@ async def test_source_sql_starter_executes_with_approved_database(tmp_path: Path
 def test_generated_sdks_match_repository_templates(language: str) -> None:
     template_root = ROOT / "sdks" / "templates" / language
     generated_root = ROOT / "sdks" / language
-    template_files = sorted(path.relative_to(template_root) for path in template_root.rglob("*"))
-    expected_files = [path for path in template_files if (template_root / path).is_file()]
+    expected_files = sorted(
+        path.relative_to(template_root)
+        for path in template_root.rglob("*")
+        if path.is_file()
+        and not {"target", "node_modules", "dist"}.intersection(
+            path.relative_to(template_root).parts
+        )
+        and path.name != "Cargo.lock"
+    )
     generated_files = sorted(
         path.relative_to(generated_root)
         for path in generated_root.rglob("*")
