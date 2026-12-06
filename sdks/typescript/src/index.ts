@@ -17,6 +17,29 @@
 export type JsonObject = Record<string, unknown>;
 const MAX_SSE_EVENT_BYTES = 4 * 1024 * 1024;
 
+function utf8ByteLength(value: string): number {
+  let byteLength = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= 0x7f) {
+      byteLength += 1;
+    } else if (code <= 0x7ff) {
+      byteLength += 2;
+    } else if (
+      code >= 0xd800 && code <= 0xdbff &&
+      index + 1 < value.length &&
+      value.charCodeAt(index + 1) >= 0xdc00 &&
+      value.charCodeAt(index + 1) <= 0xdfff
+    ) {
+      byteLength += 4;
+      index += 1;
+    } else {
+      byteLength += 3;
+    }
+  }
+  return byteLength;
+}
+
 export interface RunRequest {
   input: string;
   context?: JsonObject;
@@ -136,10 +159,69 @@ export class GabbyClient {
     if (!response.body) throw new Error("Gabby returned an empty SSE body");
     const reader = response.body.getReader();
     const decoder = new TextDecoder("utf-8", { fatal: true });
-    const encoder = new TextEncoder();
     let buffer = "";
-    let boundary: number;
+    let bufferBytes = 0;
+    let pendingCarriageReturn = false;
     let completed = false;
+
+    const append = (text: string): void => {
+      if (!text) return;
+      const additionalBytes = utf8ByteLength(text);
+      if (bufferBytes + additionalBytes > MAX_SSE_EVENT_BYTES) {
+        throw new Error("Gabby SSE event exceeded the 4 MiB limit");
+      }
+      buffer += text;
+      bufferBytes += additionalBytes;
+    };
+
+    const completeEvent = (): StreamEvent | undefined => {
+      const block = buffer.slice(0, -2);
+      buffer = "";
+      bufferBytes = 0;
+      return parseSseBlock(block);
+    };
+
+    function* consumeText(text: string, final = false): Generator<StreamEvent> {
+      let segmentStart = 0;
+      for (let index = 0; index < text.length; index += 1) {
+        const character = text[index];
+        if (pendingCarriageReturn) {
+          append("\n");
+          pendingCarriageReturn = false;
+          if (buffer.endsWith("\n\n")) {
+            const event = completeEvent();
+            if (event) yield event;
+          }
+          if (character === "\n") {
+            segmentStart = index + 1;
+            continue;
+          }
+        }
+        if (character === "\r") {
+          append(text.slice(segmentStart, index));
+          pendingCarriageReturn = true;
+          segmentStart = index + 1;
+        } else if (character === "\n") {
+          append(text.slice(segmentStart, index));
+          append("\n");
+          segmentStart = index + 1;
+          if (buffer.endsWith("\n\n")) {
+            const event = completeEvent();
+            if (event) yield event;
+          }
+        }
+      }
+      append(text.slice(segmentStart));
+      if (final && pendingCarriageReturn) {
+        append("\n");
+        pendingCarriageReturn = false;
+        if (buffer.endsWith("\n\n")) {
+          const event = completeEvent();
+          if (event) yield event;
+        }
+      }
+    }
+
     try {
       while (true) {
         const { done, value } = await reader.read();
@@ -147,37 +229,9 @@ export class GabbyClient {
           completed = true;
           break;
         }
-        if (value.byteLength > MAX_SSE_EVENT_BYTES) {
-          throw new Error("Gabby SSE event exceeded the 4 MiB limit");
-        }
-        buffer += decoder.decode(value, { stream: true });
-        buffer = buffer.replace(/\r\n|\r(?!$)/g, "\n");
-        while ((boundary = buffer.indexOf("\n\n")) >= 0) {
-          const block = buffer.slice(0, boundary);
-          buffer = buffer.slice(boundary + 2);
-          if (encoder.encode(block).byteLength > MAX_SSE_EVENT_BYTES) {
-            throw new Error("Gabby SSE event exceeded the 4 MiB limit");
-          }
-          const event = parseSseBlock(block);
-          if (event) yield event;
-        }
-        if (encoder.encode(buffer).byteLength > MAX_SSE_EVENT_BYTES) {
-          throw new Error("Gabby SSE event exceeded the 4 MiB limit");
-        }
+        yield* consumeText(decoder.decode(value, { stream: true }));
       }
-      buffer = (buffer + decoder.decode()).replace(/\r\n|\r/g, "\n");
-      while ((boundary = buffer.indexOf("\n\n")) >= 0) {
-        const block = buffer.slice(0, boundary);
-        buffer = buffer.slice(boundary + 2);
-        if (encoder.encode(block).byteLength > MAX_SSE_EVENT_BYTES) {
-          throw new Error("Gabby SSE event exceeded the 4 MiB limit");
-        }
-        const event = parseSseBlock(block);
-        if (event) yield event;
-      }
-      if (encoder.encode(buffer).byteLength > MAX_SSE_EVENT_BYTES) {
-        throw new Error("Gabby SSE event exceeded the 4 MiB limit");
-      }
+      yield* consumeText(decoder.decode(), true);
       const finalEvent = parseSseBlock(buffer);
       if (finalEvent) yield finalEvent;
     } finally {
