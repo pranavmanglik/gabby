@@ -51,18 +51,13 @@ For a tenant-bound route with several models, pass `tenant_id`, `route_name`, an
 for the server configuration and authorization contract.
 
 Remote service URLs must use HTTPS. Plain HTTP is accepted only for loopback development services.
-<<<<<<< Updated upstream
-The API client follows the service's `/v1/agents/{agent_name}/run` and `/stream` contracts, or the
-tenant-bound `/v1/tenants/{tenant_id}/routes/{route_name}/run` and `/stream` contracts, and does
-not automatically retry requests. For a stream that must survive network interruptions, pass a
-unique `idempotency_key` to `astream()` or `stream()`. Every yielded `StreamEvent` carries an
-`event_id`; after interruption, call the stream method again with the same request and key plus the
-=======
-The API client follows the service's `/v1/agents/{agent_name}/greeting`, `/run`, and `/stream`
-contracts and does not automatically retry requests. For a stream that must survive network
-interruptions, pass a unique `idempotency_key` to `astream()` or `stream()`. Every yielded
-`StreamEvent` carries an `event_id`; after interruption, call the stream method again with the same request and key plus the
->>>>>>> Stashed changes
+`GabbyClient.agreeting()` fetches the optional greeting from the single-agent
+`/v1/agents/{agent_name}/greeting` route. Run and stream calls follow the service's
+`/v1/agents/{agent_name}/run` and `/stream` contracts, or the tenant-bound
+`/v1/tenants/{tenant_id}/routes/{route_name}/run` and `/stream` contracts. The client does not
+automatically retry requests. For a stream that must survive network interruptions, pass a unique
+`idempotency_key` to `astream()` or `stream()`. Every yielded `StreamEvent` carries an `event_id`;
+after interruption, call the stream method again with the same request and key plus the
 last received `event_id` as `last_event_id`. The service resumes the same transient run while its
 bounded in-process journal is retained. Resumption requires routing to the same process; it does not
 survive process restarts or service-side retention expiry. Without an idempotency key, a disconnected
