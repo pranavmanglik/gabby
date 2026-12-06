@@ -2,7 +2,8 @@
 
 This guide shows how to configure agents, connect providers and skills, govern tool execution, add
 knowledge and verification, and use Gabby through Python or HTTP. The top-level README is the project
-overview and quick-start entry point.
+overview and quick-start entry point; the [feature catalog](FEATURES.md) maps every implemented
+capability to its detailed guide.
 
 ## Install
 
@@ -202,7 +203,8 @@ the commands shown above.
 Installation writes `skills/<id>/<version>/skill.yaml` and refuses to overwrite an existing
 version. Package checksums detect file corruption. Gabby requires detached Ed25519 signatures for
 package installation and inspection by default, verified against host-managed public keys. Install
-the optional `skill-signing` extra to enable signature verification. Skill contents remain untrusted
+the optional `skill-signing` extra to perform Ed25519 signing and verification. Without that extra,
+signature-required operations cannot complete. Skill contents remain untrusted
 instructions and should be reviewed before attaching them to an agent. Static HTTPS registries support
 catalog search, exact version discovery, and signature-required installation; see the
 [skill registry guide](SKILL_REGISTRY.md). You can also place a package directory beside an

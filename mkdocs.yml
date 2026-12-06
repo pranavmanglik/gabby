@@ -74,6 +74,7 @@ nav:
   - Home:
       - Hello World!: index.md
   - Start here:
+      - Feature catalog: FEATURES.md
       - User guide: README_GUIDE.md
       - HTTP client: CLIENT.md
       - Multi-tenant model routing: MULTI_TENANT_ROUTING.md
@@ -91,6 +92,7 @@ nav:
       - Compatibility proposal: COMPATIBILITY.md
       - Architecture decisions: architecture/adr/README.md
   - Capabilities:
+      - Persona builder: PERSONA_BUILDER.md
       - Approvals: APPROVALS.md
       - Structured output: STRUCTURED_OUTPUT.md
       - Skills and registry: SKILL_REGISTRY.md
