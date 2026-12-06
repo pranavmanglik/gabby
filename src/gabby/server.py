@@ -944,14 +944,18 @@ class _SQLiteStreamJournal:
     def _read_after_sync(self, key: str, cursor: int) -> tuple[list[bytes], bool]:
         with closing(self._connect()) as connection, connection:
             rows = connection.execute(
-                "SELECT frame FROM gabby_stream_events "
-                "WHERE session_key=? AND event_id>? ORDER BY event_id",
-                (key, cursor),
+                "SELECT events.frame, sessions.finished_at "
+                "FROM gabby_stream_sessions AS sessions "
+                "LEFT JOIN gabby_stream_events AS events "
+                "ON events.session_key=sessions.session_key AND events.event_id>? "
+                "WHERE sessions.session_key=? ORDER BY events.event_id",
+                (cursor, key),
             ).fetchall()
-            status = connection.execute(
-                "SELECT finished_at FROM gabby_stream_sessions WHERE session_key=?", (key,)
-            ).fetchone()
-            return [bytes(row[0]) for row in rows], status is None or status[0] is not None
+            # Read frames and completion from one SQLite snapshot. The producer can
+            # finish between separate queries, making an incomplete read appear done.
+            return [bytes(row[0]) for row in rows if row[0] is not None], (
+                not rows or rows[0][1] is not None
+            )
 
     async def read_after(self, key: str, cursor: int) -> tuple[list[bytes], bool]:
         return await self._call(self._read_after_sync, key, cursor)

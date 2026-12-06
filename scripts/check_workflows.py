@@ -321,8 +321,24 @@ def main() -> int:
             failures.append(
                 "Tagged releases must call the reusable hosted-container validation workflow."
             )
-        if "  publish:\n    needs: build" not in release:
-            failures.append("PyPI publishing must wait for the distribution build.")
+        publish_gate = release_jobs.get("publish", {})
+        if not isinstance(publish_gate, dict) or set(publish_gate.get("needs", [])) != {
+            "build",
+            "client-sdks",
+            "starter-bundles",
+        }:
+            failures.append("PyPI publishing must wait for the build and release asset jobs.")
+        elif not all(
+            condition in str(publish_gate.get("if", ""))
+            for condition in (
+                "always()",
+                "needs.build.result == 'success'",
+                "needs.client-sdks.result == 'success'",
+                "needs.starter-bundles.result == 'success'",
+                "needs.starter-bundles.result == 'skipped'",
+            )
+        ):
+            failures.append("PyPI publishing must require successful release assets.")
         build_job = release.partition("  build:\n")[2].partition("  publish:\n")[0]
         for permission in (
             "      contents: read",

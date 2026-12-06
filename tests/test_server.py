@@ -318,6 +318,75 @@ async def test_sqlite_stream_journal_replays_between_app_instances(tmp_path: Pat
 
 
 @pytest.mark.asyncio
+async def test_sqlite_stream_journal_read_uses_one_completion_snapshot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    journal = _SQLiteStreamJournal(tmp_path / "streams.sqlite3")
+    key = "completion-snapshot"
+    await journal.initialize()
+    try:
+        await journal.get_or_create(
+            key,
+            "request-fingerprint",
+            "principal-hash",
+            last_event_id=0,
+            max_sessions=1,
+            max_response_bytes=1024,
+            ttl_seconds=600,
+            active_ttl_seconds=60,
+        )
+        assert await journal.append(key, b"first", max_bytes=1024)
+        original_connect = journal._connect
+        interleaved = False
+
+        class InterleavedCursor:
+            def __init__(self, rows: list[Any]) -> None:
+                self.rows = rows
+
+            def fetchall(self) -> list[Any]:
+                nonlocal interleaved
+                interleaved = True
+                assert journal._append_sync(key, b"second", 1024)
+                journal._finish_sync(key)
+                return self.rows
+
+        class InterleavedConnection:
+            def __init__(self) -> None:
+                self.connection = original_connect()
+
+            def __enter__(self) -> InterleavedConnection:
+                self.connection.__enter__()
+                return self
+
+            def __exit__(self, *args: Any) -> Any:
+                return self.connection.__exit__(*args)
+
+            def close(self) -> None:
+                self.connection.close()
+
+            def commit(self) -> None:
+                self.connection.commit()
+
+            def rollback(self) -> None:
+                self.connection.rollback()
+
+            def execute(self, query: str, params: Any = ()) -> Any:
+                cursor = self.connection.execute(query, params)
+                if not interleaved and query.startswith("SELECT"):
+                    return InterleavedCursor(cursor.fetchall())
+                return cursor
+
+        monkeypatch.setattr(journal, "_connect", InterleavedConnection)
+        frames, done = await journal.read_after(key, 0)
+        assert interleaved
+        assert frames == [b"first"]
+        assert not done
+        assert await journal.read_after(key, 1) == ([b"second"], True)
+    finally:
+        journal.close()
+
+
+@pytest.mark.asyncio
 async def test_sqlite_stream_journal_serializes_concurrent_process_appends(tmp_path: Path) -> None:
     journal_path = tmp_path / "shared" / "streams.sqlite3"
     key = "cross-process-append-0001"

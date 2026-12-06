@@ -213,7 +213,8 @@ jobs:
           retention-days: 90
 
   publish:
-    needs: build
+    needs: [build, client-sdks, starter-bundles]
+    if: ${{ always() && needs.build.result == 'success' && needs.client-sdks.result == 'success' && (needs.starter-bundles.result == 'success' || needs.starter-bundles.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:

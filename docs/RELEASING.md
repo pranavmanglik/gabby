@@ -63,7 +63,8 @@ for configuring the external trust relationship.
 4. The Release workflow repeats Python platform tests, SDK checks, security and quality gates for the tagged source, confirms the
    tag is on `main` and matches `project.version`, builds wheel and source distribution files,
    creates signed provenance attestations for both distributions, and generates and attests a
-   CycloneDX SBOM from the production dependency graph in `uv.lock`.
+   CycloneDX SBOM from the production dependency graph in `uv.lock`. SDK archives and enabled
+   signed starter bundles must also be packaged before PyPI publishing can begin.
 5. Review and approve the deployment in the protected `pypi` environment. The publisher uploads
    only the prebuilt distributions and does not check out or execute project code.
 6. Download each PyPI distribution and verify its GitHub attestation, for example:
