@@ -13,7 +13,7 @@ Gabby turns model-driven agent workflows into controlled, inspectable executions
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15741/badge)](https://www.bestpractices.dev/projects/15741)
 
-[Documentation](docs/index.md) · [Architecture](docs/ARCHITECTURE.md) · [Quick Start](#quick-start) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Documentation](docs/index.md) · [Feature catalog](docs/FEATURES.md) · [Architecture](docs/ARCHITECTURE.md) · [Quick Start](#quick-start) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 </div>
 
@@ -61,14 +61,18 @@ An agent definition composes a model, environment, skills, tools, knowledge sour
 
 | Area | What Gabby provides |
 |---|---|
-| Execution | Async-first agent loop, sync wrappers, bounded steps and tool calls, deadlines, cancellation, optional planning and retries, per-run token and estimated cost circuit breakers |
-| Models | OpenAI-compatible, Ollama, Hugging Face Inference Providers, Anthropic, Gemini |
-| Skills | Reusable, composable skill definitions, dependency resolution, package and registry workflows, Ed25519 publisher signature verification required by default |
-| Tools and policies | Schema-validated tools, explicit permissions, JWT scope-based RBAC, approval hooks, bounded results, runtime policy enforcement |
-| Isolation | Optional per-run Docker or Podman sandboxing for supported shell/filesystem tools; configuration and host determine the effective boundary |
-| Knowledge | Bounded plain-text and Markdown ingestion, SQLite FTS5 and vector stores, hybrid retrieval contracts, pluggable embeddings and reranking |
-| Interfaces | Python API, FastAPI `/v1` greeting and run/SSE endpoints with optional embedded tenant/model routing, generated TypeScript/Node.js, Go, and Rust clients |
-| Observability | Structured execution traces and injectable event tracing |
+| Agent profiles | Structured personas, optional host-displayed greeting, human-approved persona builder, explicit per-run host context and memory |
+| Execution | Async API and sync wrappers, bounded steps/tool calls and deadlines, cancellation, optional planning/retries/parallel-safe tools, token and estimated-cost circuit breakers |
+| Models | OpenAI-compatible APIs, Ollama, Hugging Face Inference Providers, Anthropic Messages, and Google Gemini; injectable providers and streamed responses |
+| Tools and policy | JSON Schema input/output validation, named permissions, policy engines, JWT scope mapping, approval hooks, output schemas and verifiers |
+| Skills | Reusable/versioned skills, dependencies and selectors, package/registry lifecycle, Ed25519 package signatures required by default, signer revocation checks |
+| Isolation | Optional per-run Docker/Podman sandboxing, shell/filesystem/Python tools, bounded resources, workspace mounts, and opt-in warm single-use Linux containers |
+| Knowledge and evaluation | BM25, SQLite FTS5 and vector search, hybrid retrieval, pluggable embeddings and reranking, bounded text/Markdown ingestion, agent/retrieval/embedding evaluation |
+| Interfaces | Python API/client, FastAPI `/v1` greeting/run/SSE API, resumable streams, fixed embedded tenant/model routes, generated TypeScript/Node.js, Go, and Rust clients |
+| Integrations and evidence | MCP client/server, CrewAI and LangGraph helpers, n8n HTTP example, OpenTelemetry, signed audit records, LF TRACE exporter |
+
+The [feature catalog](docs/FEATURES.md) maps the implemented capability set to setup guides,
+including optional extras, built-in tools, starter bundles, CLI commands, and host responsibilities.
 
 Review the [starter bundle pack](bundles/README.md) for source-reviewed support, SQL analyst, and
 sandboxed Git examples. Signed release artifacts require a maintainer-provisioned signing key.
@@ -76,7 +80,7 @@ Optional prewarmed single-use containers are described in the
 [scaling guide](docs/SCALING_AND_OPERATIONS.md#prewarmed-sandbox-pools). Lightweight TypeScript,
 Go, and Rust HTTP/SSE clients are available under [sdks/](sdks/README.md).
 
-Controls are configurable to fit the deployment. Skill signing can be enabled, sandboxing requires explicit configuration, and host-provided tool handlers are trusted code unless a sandboxed implementation is supplied. The effective security boundary depends on the selected controls and target environment. See the [threat model](docs/THREAT_MODEL.md), [scaling and operational tradeoffs](docs/SCALING_AND_OPERATIONS.md), and [current limitations](docs/PROJECT_SCORECARD.md).
+Controls are configurable to fit the deployment. Publisher signatures are required by default when installing or inspecting skill packages; Ed25519 operations need the optional `skill-signing` extra and trusted public keys. Sandboxing requires explicit configuration, and host-provided tool handlers are trusted code unless a sandboxed implementation is supplied. The effective security boundary depends on the selected controls and target environment. See the [threat model](docs/THREAT_MODEL.md), [scaling and operational tradeoffs](docs/SCALING_AND_OPERATIONS.md), and [current limitations](docs/PROJECT_SCORECARD.md).
 
 ## Quick start
 

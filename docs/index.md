@@ -13,6 +13,7 @@ to check before operating it.
 <div class="docs-home-actions" markdown>
 
 [Start with the user guide](README_GUIDE.md){ .md-button .md-button--primary }
+[Explore all features](FEATURES.md){ .md-button }
 [Understand the architecture](ARCHITECTURE.md){ .md-button }
 
 </div>
@@ -28,7 +29,7 @@ to check before operating it.
 
     Install Gabby, configure an agent and run it through the Python or HTTP interface.
 
-    [User guide](README_GUIDE.md) · [HTTP client](CLIENT.md) · [Multi-tenant routes](MULTI_TENANT_ROUTING.md)
+    [Feature catalog](FEATURES.md) · [User guide](README_GUIDE.md) · [HTTP client](CLIENT.md) · [Multi-tenant routes](MULTI_TENANT_ROUTING.md)
 
 -   **Understand the runtime**
 
@@ -42,9 +43,9 @@ to check before operating it.
 
     ---
 
-    Extend providers and tools, configure approvals, and work with skills and structured output.
+    Explore the full feature map, extend providers and tools, and work with personas, approvals, skills, knowledge, and structured output.
 
-    [Extensions](EXTENSIONS.md) · [Skill registry](SKILL_REGISTRY.md)
+    [Feature catalog](FEATURES.md) · [Persona builder](PERSONA_BUILDER.md) · [Approvals](APPROVALS.md) · [Structured output](STRUCTURED_OUTPUT.md) · [Skill registry](SKILL_REGISTRY.md)
 
 -   **Operate with care**
 
@@ -66,8 +67,8 @@ to check before operating it.
 
 ## More to explore
 
-- [Examples](EXAMPLES.md) and [starter bundles](SOURCE_EXAMPLES.md#starter-bundles)
-- [Runtime integrations](INTEGRATIONS.md) and [host-orchestrated pipelines](HOST_ORCHESTRATED_PIPELINES.md)
+- [Knowledge and evaluation](FEATURES.md#knowledge-retrieval-and-evaluation), [examples](EXAMPLES.md), and [starter bundles](STARTER_BUNDLES.md)
+- [Runtime integrations](INTEGRATIONS.md), [language SDKs](../sdks/README.md), and [host-orchestrated pipelines](HOST_ORCHESTRATED_PIPELINES.md)
 - [Contributing guide](CONTRIBUTING.md) and [architecture decisions](architecture/adr/README.md)
 - [Build or preview this documentation](BUILDING_DOCS.md)
 
