@@ -57,6 +57,7 @@ from .retrieval_evaluation import evaluate_retriever, load_retrieval_evaluation_
 from .server import (
     DEFAULT_MAX_HTTP_REQUEST_BYTES,
     DEFAULT_MAX_HTTP_RESPONSE_BYTES,
+    DEFAULT_MAX_REQUESTS_PER_MINUTE,
     DEFAULT_REQUEST_BODY_TIMEOUT_SECONDS,
     serve,
 )
@@ -326,6 +327,17 @@ def _parser() -> argparse.ArgumentParser:
         type=int,
         default=8,
         help="Maximum simultaneous run and stream requests in this process (default: 8)",
+    )
+    serve_command.add_argument(
+        "--max-requests-per-minute",
+        type=int,
+        default=DEFAULT_MAX_REQUESTS_PER_MINUTE,
+        help="Per-caller request limit in this process (default: 120)",
+    )
+    serve_command.add_argument(
+        "--expose-docs",
+        action="store_true",
+        help="Expose OpenAPI and interactive documentation endpoints (default: disabled)",
     )
     serve_command.add_argument(
         "--warm-sandbox-pool-size",
@@ -679,6 +691,8 @@ def main(argv: list[str] | None = None) -> int:
                 raise ConfigError("--bearer-token-env must be a valid environment variable name")
             if args.max_concurrent_runs < 1:
                 raise ConfigError("--max-concurrent-runs must be a positive integer")
+            if args.max_requests_per_minute < 1:
+                raise ConfigError("--max-requests-per-minute must be a positive integer")
             if not 0 <= args.warm_sandbox_pool_size <= 64:
                 raise ConfigError("--warm-sandbox-pool-size must be from 0 through 64")
             if args.max_resumable_streams is not None and args.max_resumable_streams < 1:
@@ -699,6 +713,8 @@ def main(argv: list[str] | None = None) -> int:
                 request_body_timeout_seconds=args.request_body_timeout,
                 max_response_bytes=args.max_response_bytes,
                 max_concurrent_runs=args.max_concurrent_runs,
+                max_requests_per_minute=args.max_requests_per_minute,
+                expose_docs=args.expose_docs,
                 warm_sandbox_pool_size=args.warm_sandbox_pool_size,
                 max_resumable_streams=args.max_resumable_streams,
                 stream_session_ttl_seconds=args.stream_session_ttl,

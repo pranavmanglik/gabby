@@ -25,6 +25,7 @@ import os
 import sqlite3
 import stat
 import time
+from collections import deque
 from collections.abc import AsyncIterator, Callable
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager, closing, suppress
@@ -52,6 +53,7 @@ DEFAULT_MAX_HTTP_REQUEST_BYTES = 1_000_000
 DEFAULT_REQUEST_BODY_TIMEOUT_SECONDS = 30.0
 DEFAULT_AUTHENTICATOR_TIMEOUT_SECONDS = 5.0
 DEFAULT_MAX_HTTP_RESPONSE_BYTES = 4 * 1024 * 1024
+DEFAULT_MAX_REQUESTS_PER_MINUTE = 120
 _MIN_HTTP_RESPONSE_BYTES = 256
 _RESPONSE_TOO_LARGE = {
     "error": "HTTP response size limit exceeded",
@@ -92,7 +94,7 @@ class RunPayload(BaseModel):
     memory: dict[str, Any] = Field(default_factory=dict)
     metadata: dict[str, Any] = Field(default_factory=dict)
     host_context: HostContext | None = None
-    include_trace: bool = True
+    include_trace: bool = False
 
 
 class TraceEventPayload(BaseModel):
@@ -1120,6 +1122,60 @@ class _CapacityLimitedStreamingResponse(StreamingResponse):
                 self._lease.release()
 
 
+class SecurityHeadersMiddleware:
+    """Apply API response headers even to errors emitted before routing."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def add_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                defaults = (
+                    (b"x-content-type-options", b"nosniff"),
+                    (b"x-frame-options", b"DENY"),
+                    (b"referrer-policy", b"no-referrer"),
+                    (b"cache-control", b"no-store"),
+                )
+                controlled = {name for name, _ in defaults}
+                headers = [
+                    (name, value)
+                    for name, value in message.get("headers", [])
+                    if name.lower() not in controlled
+                ]
+                headers.extend(defaults)
+                message = {**message, "headers": headers}
+            await send(message)
+
+        await self.app(scope, receive, add_headers)
+
+
+class _RequestRateLimiter:
+    """Bound request frequency per identity within one worker."""
+
+    def __init__(self, limit: int) -> None:
+        self.limit = limit
+        self._requests: dict[bytes, deque[float]] = {}
+
+    def retry_after(self, identity: str) -> int | None:
+        now = time.monotonic()
+        key = hashlib.sha256(identity.encode("utf-8")).digest()
+        # Bound retained identities without an unbounded cleanup scan per new caller.
+        if key not in self._requests and len(self._requests) >= 10_000:
+            self._requests.pop(next(iter(self._requests)))
+        times = self._requests.setdefault(key, deque())
+        while times and times[0] <= now - 60:
+            times.popleft()
+        if len(times) >= self.limit:
+            return max(1, math.ceil(60 - (now - times[0])))
+        times.append(now)
+        return None
+
+
 def create_app(
     agent: Agent,
     *,
@@ -1128,6 +1184,7 @@ def create_app(
     authenticator_timeout_seconds: float = DEFAULT_AUTHENTICATOR_TIMEOUT_SECONDS,
     max_response_bytes: int = DEFAULT_MAX_HTTP_RESPONSE_BYTES,
     max_concurrent_runs: int = 8,
+    max_requests_per_minute: int = DEFAULT_MAX_REQUESTS_PER_MINUTE,
     warm_sandbox_pool_size: int = 0,
     max_resumable_streams: int | None = None,
     stream_session_ttl_seconds: float = 600.0,
@@ -1137,6 +1194,7 @@ def create_app(
     run_scopes: tuple[str, ...] = (),
     stream_scopes: tuple[str, ...] = (),
     allow_unauthenticated: bool = False,
+    expose_docs: bool = False,
     request_guard: Callable[[Request], None] | None = None,
     shared_run_capacity: _RunCapacity | None = None,
     shared_resumable_request_capacity: _RunCapacity | None = None,
@@ -1146,6 +1204,8 @@ def create_app(
     Request bodies are bounded by ``max_request_bytes`` and
     ``request_body_timeout_seconds`` before authentication or execution begins.
     ``authenticator_timeout_seconds`` bounds each custom authentication call.
+    ``max_requests_per_minute`` bounds calls by peer and authenticated principal within this
+    worker. API documentation is disabled unless ``expose_docs`` is true.
     ``run_scopes`` and ``stream_scopes`` require every configured principal scope on
     their respective routes; the greeting route uses ``run_scopes``. Both default to no additional
     scope requirement. Supply either
@@ -1173,6 +1233,14 @@ def create_app(
         or max_concurrent_runs < 1
     ):
         raise ValueError("max_concurrent_runs must be a positive integer")
+    if (
+        isinstance(max_requests_per_minute, bool)
+        or not isinstance(max_requests_per_minute, int)
+        or max_requests_per_minute < 1
+    ):
+        raise ValueError("max_requests_per_minute must be a positive integer")
+    if not isinstance(expose_docs, bool):
+        raise ValueError("expose_docs must be a boolean")
     if (
         isinstance(warm_sandbox_pool_size, bool)
         or not isinstance(warm_sandbox_pool_size, int)
@@ -1279,7 +1347,16 @@ def create_app(
                     if owned_stream_journal is not None:
                         owned_stream_journal.close()
 
-    app = FastAPI(title="Gabby Agent API", version="1.0.0", lifespan=lifespan)
+    app = FastAPI(
+        title="Gabby Agent API",
+        version="1.0.0",
+        lifespan=lifespan,
+        docs_url="/docs" if expose_docs else None,
+        redoc_url="/redoc" if expose_docs else None,
+        openapi_url="/openapi.json" if expose_docs else None,
+    )
+    peer_rate_limiter = _RequestRateLimiter(max_requests_per_minute)
+    principal_rate_limiter = _RequestRateLimiter(max_requests_per_minute)
     run_capacity = (
         shared_run_capacity
         if shared_run_capacity is not None
@@ -1293,10 +1370,20 @@ def create_app(
         resumable_request_capacity=shared_resumable_request_capacity,
     )
     app.add_middleware(ResponseSizeLimitMiddleware, max_bytes=max_response_bytes)
+    app.add_middleware(SecurityHeadersMiddleware)
 
     async def authenticate_request(
         request: Request, required_scopes: frozenset[str]
     ) -> Principal | None:
+        client = request.client
+        peer = client.host if client is not None else "unknown"
+        retry_after = peer_rate_limiter.retry_after(peer)
+        if retry_after is not None:
+            raise HTTPException(
+                status_code=429,
+                detail="request rate limit exceeded",
+                headers={"Retry-After": str(retry_after)},
+            )
         if authenticator is None:
             return None
         try:
@@ -1322,6 +1409,15 @@ def create_app(
             )
         if not required_scopes.issubset(principal.scopes):
             raise HTTPException(status_code=403, detail="required scope is missing")
+        retry_after = principal_rate_limiter.retry_after(
+            f"{principal.tenant_id or ''}:{principal.subject}"
+        )
+        if retry_after is not None:
+            raise HTTPException(
+                status_code=429,
+                detail="request rate limit exceeded",
+                headers={"Retry-After": str(retry_after)},
+            )
         request.state.gabby_principal = principal
         return principal
 
@@ -1687,12 +1783,12 @@ def create_app(
                     replay_session(),
                     lease=lease,
                     media_type="text/event-stream",
-                    headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+                    headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
                 )
             return StreamingResponse(
                 replay_session(),
                 media_type="text/event-stream",
-                headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+                headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
             )
 
         async def event_stream() -> AsyncIterator[bytes]:
@@ -1799,7 +1895,7 @@ def create_app(
                 event_stream(),
                 lease=lease,
                 media_type="text/event-stream",
-                headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+                headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
             )
         except BaseException:
             if owns_lease:
@@ -1819,6 +1915,7 @@ def serve(
     authenticator_timeout_seconds: float = DEFAULT_AUTHENTICATOR_TIMEOUT_SECONDS,
     max_response_bytes: int = DEFAULT_MAX_HTTP_RESPONSE_BYTES,
     max_concurrent_runs: int = 8,
+    max_requests_per_minute: int = DEFAULT_MAX_REQUESTS_PER_MINUTE,
     warm_sandbox_pool_size: int = 0,
     max_resumable_streams: int | None = None,
     stream_session_ttl_seconds: float = 600.0,
@@ -1829,6 +1926,7 @@ def serve(
     bearer_scopes: frozenset[str] = frozenset(),
     run_scopes: tuple[str, ...] = (),
     stream_scopes: tuple[str, ...] = (),
+    expose_docs: bool = False,
 ) -> None:
     import uvicorn
 
@@ -1850,6 +1948,7 @@ def serve(
         authenticator_timeout_seconds=authenticator_timeout_seconds,
         max_response_bytes=max_response_bytes,
         max_concurrent_runs=max_concurrent_runs,
+        max_requests_per_minute=max_requests_per_minute,
         warm_sandbox_pool_size=warm_sandbox_pool_size,
         max_resumable_streams=max_resumable_streams,
         stream_session_ttl_seconds=stream_session_ttl_seconds,
@@ -1858,6 +1957,7 @@ def serve(
         authenticator=authenticator,
         run_scopes=run_scopes,
         stream_scopes=stream_scopes,
+        expose_docs=expose_docs,
         allow_unauthenticated=local_host and authenticator is None,
     )
     uvicorn.run(app, host=host, port=port, log_level="info")

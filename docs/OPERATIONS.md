@@ -41,6 +41,19 @@ return the same sanitized HTTP 503 response. The timeout cancels the authenticat
 implementations should release resources during cancellation. The built-in JWT verifier retains
 its separate JWKS and revocation-check timeouts.
 
+Agent API responses include `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`,
+`X-Frame-Options: DENY`, and `Referrer-Policy: no-referrer` by default. OpenAPI, Swagger UI,
+and ReDoc endpoints are disabled by default. An embedded host can enable them with
+`create_app(expose_docs=True)`; the CLI provides `gabby serve --expose-docs`. Only enable
+documentation endpoints on a trusted deployment surface.
+
+Each worker also allows 120 agent API requests per minute per peer address before authentication,
+and per authenticated tenant and subject after authentication. Configure this with
+`create_app(max_requests_per_minute=...)` or `gabby serve --max-requests-per-minute`.
+Excess requests receive HTTP 429 with `Retry-After`. This is a worker-local safety limit;
+use an ingress or shared limiter for a fleet-wide quota. The peer address comes from the ASGI
+server, so configure trusted proxies there rather than trusting client-supplied forwarding headers.
+
 Set the model credential variable named by the agent's model configuration. Keep tokens and
 credentials in the deployment's secret manager or environment, never in agent YAML, skills, or
 container images. The CLI requires a bearer token for non-loopback binds. Embedded FastAPI hosts can
@@ -224,8 +237,9 @@ closing the agent's owned provider resources; the longest run deadline bounds th
 
 The serialized body for each HTTP response is capped at 4 MiB by default, configurable through
 `create_app(max_response_bytes=...)` or `gabby serve --max-response-bytes`. This includes the final
-trace when `include_trace` is true (the default) and every SSE frame and keepalive in `/stream`.
-Set `include_trace` to false to omit the returned trace body while preserving the trace ID; this does
+trace when `include_trace` is true and every SSE frame and keepalive in `/stream`.
+Trace bodies are omitted by default. Set `include_trace` to true when the caller needs the trace;
+the trace ID is always returned. Omitting the trace body does
 not disable an injected host `Tracer`. Gabby does not truncate JSON: an
 oversized `/run` result becomes a bounded HTTP 500 error. An oversized SSE event ends the stream
 with a bounded `error` event if the remaining budget can hold it; the `completed` event is omitted.
