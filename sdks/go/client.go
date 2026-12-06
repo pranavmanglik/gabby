@@ -86,6 +86,36 @@ func (c *Client) endpoint(action string) string {
 	return c.BaseURL + "/v1/agents/" + url.PathEscape(c.AgentName) + "/" + action
 }
 
+func (c *Client) Greeting(ctx context.Context) (*string, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.endpoint("greeting"), nil)
+	if err != nil {
+		return nil, err
+	}
+	for name, values := range c.Headers {
+		for _, value := range values {
+			req.Header.Add(name, value)
+		}
+	}
+	if c.Token != "" {
+		req.Header.Set("Authorization", "Bearer "+c.Token)
+	}
+	response, err := c.HTTP.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer response.Body.Close()
+	if response.StatusCode < 200 || response.StatusCode >= 300 {
+		return nil, decodeError(response)
+	}
+	var result struct {
+		GreetingMessage *string `json:"greeting_message"`
+	}
+	if err := json.NewDecoder(response.Body).Decode(&result); err != nil {
+		return nil, err
+	}
+	return result.GreetingMessage, nil
+}
+
 func (c *Client) request(ctx context.Context, action string, body Request) (*http.Request, error) {
 	encoded, err := json.Marshal(body)
 	if err != nil { return nil, err }

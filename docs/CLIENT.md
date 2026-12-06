@@ -16,6 +16,10 @@ async def main() -> None:
     async with GabbyClient(
         "https://agents.example.com", "researcher", bearer_token="read-from-your-secret-store"
     ) as client:
+        greeting = await client.agreeting()
+        if greeting:
+            print(greeting)  # display in the host application's chat UI
+
         result = await client.arun(
             "Summarize the latest report",
             context={"project": "northstar"},
@@ -32,8 +36,11 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-Synchronous applications can use `run()` and `stream()` with the same request fields. A client must
-use either the async or sync interface consistently and must be closed with `aclose()` or `close()`;
+Synchronous applications can use `greeting()`, `run()`, and `stream()` with the same connection.
+`agreeting()` and `greeting()` return the optional configured host-display text, or `None` when it is
+unset. The greeting is fetched from `GET /v1/agents/{agent_name}/greeting` and is never inserted
+into the model prompt or run response. A client must use either the async or sync interface
+consistently and must be closed with `aclose()` or `close()`;
 both context-manager forms handle cleanup. Clients may provide a bearer token or custom auth headers
 for host-specific authentication integrations. The default response limit is 4 MiB and can be
 configured with `max_response_bytes`.
@@ -44,11 +51,13 @@ For a tenant-bound route with several models, pass `tenant_id`, `route_name`, an
 for the server configuration and authorization contract.
 
 Remote service URLs must use HTTPS. Plain HTTP is accepted only for loopback development services.
-The API client follows the service's `/v1/agents/{agent_name}/run` and `/stream` contracts, or the
-tenant-bound `/v1/tenants/{tenant_id}/routes/{route_name}/run` and `/stream` contracts, and does
-not automatically retry requests. For a stream that must survive network interruptions, pass a
-unique `idempotency_key` to `astream()` or `stream()`. Every yielded `StreamEvent` carries an
-`event_id`; after interruption, call the stream method again with the same request and key plus the
+`GabbyClient.agreeting()` fetches the optional greeting from the single-agent
+`/v1/agents/{agent_name}/greeting` route. Run and stream calls follow the service's
+`/v1/agents/{agent_name}/run` and `/stream` contracts, or the tenant-bound
+`/v1/tenants/{tenant_id}/routes/{route_name}/run` and `/stream` contracts. The client does not
+automatically retry requests. For a stream that must survive network interruptions, pass a unique
+`idempotency_key` to `astream()` or `stream()`. Every yielded `StreamEvent` carries an `event_id`;
+after interruption, call the stream method again with the same request and key plus the
 last received `event_id` as `last_event_id`. The service resumes the same transient run while its
 bounded in-process journal is retained. Resumption requires routing to the same process; it does not
 survive process restarts or service-side retention expiry. Without an idempotency key, a disconnected

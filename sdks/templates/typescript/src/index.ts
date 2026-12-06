@@ -85,8 +85,26 @@ export class GabbyClient {
 
   private readonly agentName: string;
 
-  private endpoint(action: "run" | "stream"): string {
+  private endpoint(action: "greeting" | "run" | "stream"): string {
     return `${this.baseUrl}/v1/agents/${encodeURIComponent(this.agentName)}/${action}`;
+  }
+
+  async greeting(signal?: AbortSignal): Promise<string | null> {
+    const response = await this.fetchImpl(this.endpoint("greeting"), {
+      method: "GET",
+      headers: this.headers,
+      signal,
+    });
+    if (!response.ok) throw await this.toError(response);
+    const value: unknown = await response.json();
+    if (typeof value !== "object" || value === null || Array.isArray(value)) {
+      throw new TypeError("Gabby greeting response did not match the public response schema");
+    }
+    const greeting = (value as Record<string, unknown>).greeting_message;
+    if (typeof greeting !== "string" && greeting !== null) {
+      throw new TypeError("Gabby greeting response did not match the public response schema");
+    }
+    return greeting;
   }
 
   async run(request: RunRequest, signal?: AbortSignal): Promise<RunResponse> {

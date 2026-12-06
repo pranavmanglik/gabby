@@ -13,10 +13,11 @@ Tagged project releases attach versioned TypeScript, Go, and Rust source archive
 release. The clients are distributed as source archives and repository packages; they are not
 separately published to npm, crates.io, or a Go module proxy.
 
-The clients target `/v1/agents/{agent_name}/run` and `/stream`, support bearer authentication, and
-preserve the SSE idempotency and resume headers. They do not retain conversation history. Pass
-context, memory, metadata, and host context explicitly for each run. Use HTTPS outside loopback and
-read API tokens from your deployment's secret store.
+The clients target `/v1/agents/{agent_name}/greeting`, `/run`, and `/stream`, support bearer
+authentication, and preserve the SSE idempotency and resume headers. The optional greeting is host
+display text; the clients do not retain conversation history. Pass context, memory, metadata, and
+host context explicitly for each run. Use HTTPS outside loopback and read API tokens from your
+deployment's secret store.
 
 ## TypeScript / Node.js
 
@@ -28,6 +29,8 @@ const client = new GabbyClient({
   agentName: "support-agent",
   bearerToken: process.env.GABBY_API_TOKEN,
 });
+const greeting = await client.greeting();
+if (greeting) console.log(greeting); // display in the host application's chat UI
 const result = await client.run({ input: "Triage this ticket", include_trace: false });
 console.log(result.output);
 
@@ -42,6 +45,9 @@ for await (const event of client.stream({ input: "Summarize this report" })) {
 client, err := gabby.New("https://agents.example.com", "support-agent")
 if err != nil { panic(err) }
 client.Token = os.Getenv("GABBY_API_TOKEN")
+greeting, err := client.Greeting(ctx)
+if err != nil { return err }
+if greeting != nil { fmt.Println(*greeting) }
 result, err := client.Run(ctx, gabby.Request{Input: "Triage this ticket"})
 if err != nil { return err }
 fmt.Println(result.Output)
@@ -52,6 +58,9 @@ fmt.Println(result.Output)
 ```rust
 let client = gabby_client::Client::new("https://agents.example.com", "support-agent")?
     .with_bearer_token(std::env::var("GABBY_API_TOKEN")?);
+if let Some(greeting) = client.greeting().await? {
+    println!("{}", greeting);
+}
 let result = client.run(&gabby_client::RunRequest {
     input: "Triage this ticket".into(),
     ..Default::default()

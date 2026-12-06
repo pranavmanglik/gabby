@@ -53,6 +53,11 @@ pub struct StreamEvent {
     pub event_id: Option<String>,
 }
 
+#[derive(Debug, Deserialize)]
+struct GreetingResponse {
+    greeting_message: Option<String>,
+}
+
 #[derive(Debug, Error)]
 pub enum GabbyError {
     #[error("invalid base URL: {0}")]
@@ -121,6 +126,16 @@ impl Client {
             Some(token) => request.bearer_auth(token),
             None => request,
         }
+    }
+
+    pub async fn greeting(&self) -> Result<Option<String>, GabbyError> {
+        let request = self.http.get(self.endpoint("greeting"));
+        let response = match &self.bearer_token {
+            Some(token) => request.bearer_auth(token).send().await?,
+            None => request.send().await?,
+        };
+        if !response.status().is_success() { return Err(decode_error(response).await); }
+        Ok(response.json::<GreetingResponse>().await?.greeting_message)
     }
 
     pub async fn run(&self, body: &RunRequest) -> Result<RunResponse, GabbyError> {

@@ -389,6 +389,7 @@ class AgentDefinition:
     sandbox: SandboxDefinition | None = None
     source_path: Path | None = None
     output_schema: dict[str, Any] | None = None
+    greeting_message: str | None = None
 
 
 @dataclass
@@ -455,6 +456,7 @@ class ResolvedAgentDefinition:
     source_path: Path | None
     skill_definitions: tuple[ResolvedSkillDefinition, ...]
     output_schema: Mapping[str, Any] | None = None
+    greeting_message: str | None = None
 
 
 def _freeze_config(value: Any) -> Any:
@@ -730,6 +732,7 @@ def resolve_agent_definition(
         {
             "name": definition.name,
             "description": definition.description,
+            "greeting_message": definition.greeting_message,
             "model": definition.model,
             "environment": definition.environment,
             "skills": definition.skills,
@@ -774,6 +777,7 @@ def resolve_agent_definition(
         name=frozen_config["name"],
         model=frozen_config["model"],
         description=frozen_config["description"],
+        greeting_message=frozen_config["greeting_message"],
         environment=frozen_config["environment"],
         skills=frozen_config["skills"],
         skill_paths=frozen_config["skill_paths"],
@@ -1070,6 +1074,12 @@ def validate_agent_definition(definition: AgentDefinition) -> None:
         if type(text_value) is not str:
             raise ConfigError(f"'{field_name}' must be a string")
         _validate_text_bytes(field_name, text_value, _MAX_AGENT_CONFIG_BYTES)
+    if definition.greeting_message is not None:
+        if type(definition.greeting_message) is not str:
+            raise ConfigError("'greeting_message' must be a string or None")
+        _validate_text_bytes(
+            "greeting_message", definition.greeting_message, _MAX_AGENT_CONFIG_BYTES
+        )
     for field_name, mapping_value in (
         ("environment", definition.environment),
         ("knowledge", definition.knowledge),
@@ -1407,6 +1417,7 @@ def load_agent(path: str | Path) -> AgentDefinition:
             {
                 "name",
                 "description",
+                "greeting_message",
                 "model",
                 "environment",
                 "skills",
@@ -1426,6 +1437,7 @@ def load_agent(path: str | Path) -> AgentDefinition:
     definition = AgentDefinition(
         name=name,
         description=data.get("description", ""),
+        greeting_message=data.get("greeting_message"),
         model=model,
         environment=data.get("environment", {}),
         skills=_strings(data.get("skills", []), "skills"),

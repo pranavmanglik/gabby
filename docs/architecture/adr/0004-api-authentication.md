@@ -28,7 +28,7 @@ support hosted use without hard-coding one identity provider into the runtime.
 - Unauthenticated ASGI app creation requires the caller to explicitly opt in. The `serve` helper
   permits unauthenticated traffic on loopback; non-loopback binds require an authenticator or
   bearer token.
-- Both run and SSE stream endpoints are authenticated. `/health` remains public for health checks.
+- Greeting, run, and SSE stream endpoints are authenticated. `/health` remains public for health checks.
 - A successful authenticator returns a `Principal`; a rejected credential returns no principal.
   The principal is attached to request state for application-level use.
 - Authentication provider failures fail closed with HTTP 503. Invalid or missing credentials get
