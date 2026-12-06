@@ -32,6 +32,16 @@ has been assigned; the percentages below remain a dated assessment.
 
 ### Release evidence reviewed on 2026-12-06
 
+The merged readiness commit `0c19cdf5f2526eed4302a6a3ec9505c2d40733f7` exposed a
+[Windows Python 3.14 CI failure](https://github.com/undreamt-oss/GabbyAI/actions/runs/47676773911)
+in SQLite stream replay: a read could observe event rows before the producer finished, then observe
+the finished flag afterward and stop before replaying the final events. The follow-up readiness
+branch reads both values from one SQLite statement and keeps PyPI publishing gated on successful
+release asset packaging. Its local Linux/Python 3.14 suite passed with **1,709 passed and 27
+opt-in skips**, including a deterministic replay regression; Ruff, mypy, workflow checks, and
+package archive checks passed. These changes require their own PR CI before they count as verified
+across the supported matrix.
+
 The merged `main` commit `0570c2316cfb9b96477491ab498fecee60fd2774` has successful
 [CI](https://github.com/undreamt-oss/GabbyAI/actions/runs/47662664638),
 [CodeQL](https://github.com/undreamt-oss/GabbyAI/actions/runs/47662664570), and
