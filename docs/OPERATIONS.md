@@ -3,8 +3,8 @@
 # Operating Gabby
 
 This guide documents the current service contract and deployment responsibilities for the v0.1.0
-target. The checkout still declares `0.1.0b5`; the stable release has not been tagged here. This
-guidance is not evidence that a deployment is production-certified.
+target. The checkout declares `0.1.0` as an unpublished candidate; the stable release has not been
+tagged here. This guidance is not evidence that a deployment is production-certified.
 Review the [threat model](THREAT_MODEL.md) and validate the actual host, container engine, provider,
 and network path used in deployment.
 

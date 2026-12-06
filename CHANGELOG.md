@@ -9,10 +9,11 @@ published releases use dated version headings.
 
 ### Planned v0.1.0 stable
 
-These are candidate notes for the stable tag. The checkout still declares `0.1.0b5`; confirm the
-tagged commit, release gates, and published artifacts before changing this heading to a dated
-`0.1.0` release. The planned release adopts the named [v0.1.x compatibility contract](docs/API_STABILITY.md)
-when its final notes explicitly confirm it.
+Candidate notes prepared 2026-12-07. The source declares `0.1.0`, but no stable tag or distribution
+has been published. Confirm the exact candidate commit, release gates, external publisher controls,
+and published artifacts before changing this heading to a dated release. The planned release adopts
+the named [v0.1.x compatibility contract](docs/API_STABILITY.md) only when its final notes
+explicitly confirm it.
 
 **Changes since the `v0.1.0b5` tag**
 
@@ -34,6 +35,8 @@ when its final notes explicitly confirm it.
   publishing, and gated publishing on successful packaging of those assets.
 - Added a manual release-workflow rehearsal on `main` that exercises the build and attestation
   gates without tagging or publishing.
+- Rehearsed the release workflow on the merged beta-version commit and verified both distribution
+  archives and their provenance and runtime SBOM attestations before preparing this candidate.
 
 **Compatibility and upgrades**
 
