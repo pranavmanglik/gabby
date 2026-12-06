@@ -71,3 +71,9 @@ println!("{}", result.output);
 SSE clients yield the API's typed JSON event envelopes. Resume a disconnected stream by reusing the
 same idempotency key and passing the last event ID received. The server's documented retention and
 same-worker routing limits still apply.
+
+Each client bounds an individual SSE event to 4 MiB and rejects malformed event payloads. A
+stream error closes that stream; callers should use their language's error path before deciding
+whether to reconnect. HTTP errors preserve Gabby's structured error type when available and also
+surface plain-text `detail` messages from request-body limit responses. The generated Rust lockfile
+is retained when the checked-in SDKs are regenerated.

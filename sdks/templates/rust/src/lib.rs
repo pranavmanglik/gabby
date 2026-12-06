@@ -20,6 +20,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use thiserror::Error;
 
+const MAX_SSE_EVENT_BYTES: usize = 4 * 1024 * 1024;
+
 #[derive(Debug, Clone, Serialize, Default)]
 pub struct RunRequest {
     pub input: String,
@@ -68,6 +70,12 @@ pub enum GabbyError {
     Transport(#[from] reqwest::Error),
     #[error("invalid SSE event: {0}")]
     Sse(#[from] serde_json::Error),
+    #[error("Gabby SSE event exceeded the 4 MiB limit")]
+    SseLimit,
+    #[error("invalid SSE event encoding: {0}")]
+    SseUtf8(#[from] std::str::Utf8Error),
+    #[error("Gabby SSE event did not match the public event schema")]
+    SseSchema,
 }
 
 #[derive(Clone)]
@@ -166,7 +174,9 @@ async fn decode_error(response: Response) -> GabbyError {
     GabbyError::Http {
         status: status.as_u16(),
         error_type: detail.get("error_type").and_then(Value::as_str).unwrap_or("HTTPError").into(),
-        message: detail.get("error").and_then(Value::as_str).unwrap_or(status.canonical_reason().unwrap_or("request failed")).into(),
+        message: detail.get("error").and_then(Value::as_str)
+            .or_else(|| detail.as_str())
+            .unwrap_or(status.canonical_reason().unwrap_or("request failed")).into(),
     }
 }
 
@@ -175,11 +185,15 @@ fn parse_sse(response: Response) -> impl futures_util::Stream<Item = Result<Stre
         let mut source = response.bytes_stream();
         let mut buffer = Vec::<u8>::new();
         while let Some(chunk) = source.next().await {
-            buffer.extend_from_slice(&chunk?);
+            let chunk = chunk?;
+            if chunk.len() > MAX_SSE_EVENT_BYTES { Err(GabbyError::SseLimit)?; }
+            buffer.extend_from_slice(&chunk);
             while let Some((boundary, delimiter_len)) = sse_boundary(&buffer) {
+                if boundary + delimiter_len > MAX_SSE_EVENT_BYTES { Err(GabbyError::SseLimit)?; }
                 let block = buffer.drain(..boundary + delimiter_len).collect::<Vec<_>>();
                 if let Some(event) = parse_sse_block(&block)? { yield event; }
             }
+            if buffer.len() > MAX_SSE_EVENT_BYTES { Err(GabbyError::SseLimit)?; }
         }
         if !buffer.is_empty() {
             if let Some(event) = parse_sse_block(&buffer)? { yield event; }
@@ -201,7 +215,7 @@ fn sse_boundary(buffer: &[u8]) -> Option<(usize, usize)> {
 }
 
 fn parse_sse_block(block: &[u8]) -> Result<Option<StreamEvent>, GabbyError> {
-    let text = String::from_utf8_lossy(block);
+    let text = std::str::from_utf8(block)?;
     let mut data = Vec::new();
     let mut id = None;
     for line in text.lines() {
@@ -212,6 +226,7 @@ fn parse_sse_block(block: &[u8]) -> Result<Option<StreamEvent>, GabbyError> {
     }
     if data.is_empty() { return Ok(None); }
     let mut event: StreamEvent = serde_json::from_str(&data.join("\n"))?;
+    if event.event_type.is_empty() || !event.data.is_object() { return Err(GabbyError::SseSchema); }
     if event.event_id.is_none() { event.event_id = id; }
     Ok(Some(event))
 }

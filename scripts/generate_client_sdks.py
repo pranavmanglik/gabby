@@ -30,9 +30,15 @@ def main() -> None:
         destination = ROOT / "sdks" / language
         if not source.is_dir():
             raise SystemExit(f"Missing SDK template directory: {source}")
+        lockfile = destination / "Cargo.lock" if language == "rust" else None
+        lockfile_contents = (
+            lockfile.read_bytes() if lockfile is not None and lockfile.is_file() else None
+        )
         if destination.exists():
             shutil.rmtree(destination)
         shutil.copytree(source, destination)
+        if lockfile is not None and lockfile_contents is not None:
+            lockfile.write_bytes(lockfile_contents)
     print("Generated TypeScript, Go, and Rust clients from sdks/templates.")
 
 
