@@ -83,7 +83,11 @@ An agent definition composes a model, environment, skills, tools, knowledge sour
 | Tools and policies | Schema-validated tools, explicit permissions, JWT scope-based RBAC, approval hooks, bounded results, runtime policy enforcement |
 | Isolation | Optional per-run Docker or Podman sandboxing for supported shell/filesystem tools; configuration and host determine the effective boundary |
 | Knowledge | Bounded plain-text and Markdown ingestion, SQLite FTS5 and vector stores, hybrid retrieval contracts, pluggable embeddings and reranking |
+<<<<<<< Updated upstream
 | Interfaces | Python API, FastAPI `/v1` run and SSE endpoints with optional embedded tenant/model routing, generated TypeScript/Node.js, Go, and Rust clients |
+=======
+| Interfaces | Python API, FastAPI `/v1` greeting, run, and SSE endpoints, generated TypeScript/Node.js, Go, and Rust clients |
+>>>>>>> Stashed changes
 | Observability | Structured execution traces and injectable event tracing |
 
 Review the [starter bundle pack](bundles/README.md) for source-reviewed support, SQL analyst, and

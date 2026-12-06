@@ -224,6 +224,26 @@ class GabbyClient:
             raise ValueError("Gabby run response did not match the public response schema") from exc
         return RunResult(output, result_metadata, trace_id, trace)
 
+    async def agreeting(self) -> str | None:
+        """Fetch the optional host-displayable greeting configured for this agent."""
+        self._bind("async")
+        client = self._get_client()
+        async with client.stream("GET", self._url("greeting"), headers=self._headers) as response:
+            body = await self._read_bounded(response)
+            self._raise_for_response(response, body)
+        try:
+            value = json.loads(body)
+            if not isinstance(value, dict):
+                raise ValueError
+            greeting = value["greeting_message"]
+            if greeting is not None and not isinstance(greeting, str):
+                raise ValueError
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+            raise ValueError(
+                "Gabby greeting response did not match the public response schema"
+            ) from exc
+        return greeting
+
     async def astream(
         self,
         input: str,
@@ -280,6 +300,13 @@ class GabbyClient:
         if self._bridge is None:
             self._bridge = SyncLoopBridge()
         return self._bridge.run(self.arun(input, **kwargs))
+
+    def greeting(self) -> str | None:
+        """Synchronous wrapper around :meth:`agreeting`."""
+        self._bind("sync")
+        if self._bridge is None:
+            self._bridge = SyncLoopBridge()
+        return self._bridge.run(self.agreeting())
 
     def stream(self, input: str, **kwargs: Any) -> Iterator[StreamEvent]:
         """Synchronous iterator wrapper around :meth:`astream`."""

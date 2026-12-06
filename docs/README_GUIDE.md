@@ -29,6 +29,8 @@ Use `uv run` for project commands so the locked virtual environment is selected 
 ```yaml
 name: coding-helper
 description: Helps with code questions using an explicitly supplied environment.
+# Optional welcome text for the host application to display when a chat opens.
+greeting_message: "Hi! What would you like help with?"
 
 model:
   provider: openai_compatible # or ollama, huggingface, anthropic, gemini
@@ -270,6 +272,11 @@ output. Retries may cause another billable inference request, so opt in only whe
 acceptable. Retry attempts appear in traces and as `model_retry` SSE events.
 
 At construction, `Agent` resolves the definition, skills, environment declarations, tool schemas, and tool registry into an immutable snapshot. YAML and programmatic `AgentDefinition` values pass through the same structural and policy validation; hosts can also call `validate_agent_definition(definition)` for preflight checks. Later edits to the YAML, source definition, skill registry, or caller-owned tool registry apply only when constructing another agent. Runtime handles such as model clients, retrievers, verifier instances, and Python handler closures stay injected references. File-backed skills are the default; an in-memory registry can be supplied with `Agent(..., skill_registry={"review": skill_definition})`.
+
+The optional `greeting_message` is host-display text for starting a conversation. It is available as
+`agent.definition.greeting_message` in Python and through `GET /v1/agents/{agent_name}/greeting`;
+`GabbyClient.agreeting()` and `.greeting()` fetch it remotely. Gabby does not add it to model
+prompts or repeat it in run results. Omit the field or set it to `null` when no greeting is needed.
 
 ## Agent types
 

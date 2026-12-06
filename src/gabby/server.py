@@ -122,6 +122,12 @@ class RunResponse(BaseModel):
     trace: ExecutionTracePayload | None = None
 
 
+class GreetingResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    greeting_message: str | None
+
+
 class AgentErrorDetail(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -1141,7 +1147,8 @@ def create_app(
     ``request_body_timeout_seconds`` before authentication or execution begins.
     ``authenticator_timeout_seconds`` bounds each custom authentication call.
     ``run_scopes`` and ``stream_scopes`` require every configured principal scope on
-    their respective routes; both default to no additional scope requirement. Supply either
+    their respective routes; the greeting route uses ``run_scopes``. Both default to no additional
+    scope requirement. Supply either
     ``stream_journal_path`` for Gabby's owned same-host SQLite journal or ``stream_journal`` for
     a host-owned backend implementing :class:`StreamJournal`. Gabby manages the SQLite journal's
     lifecycle; injected journal lifecycle remains with the host. ``warm_sandbox_pool_size`` can
@@ -1330,6 +1337,17 @@ def create_app(
     @app.get("/health")
     async def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get(
+        "/v1/agents/{agent_name}/greeting",
+        response_model=GreetingResponse,
+        responses={404: {"description": "Agent not found"}},
+        dependencies=authentication_dependencies(required_run_scopes),
+    )
+    async def get_agent_greeting(agent_name: str) -> GreetingResponse:
+        if agent_name != agent.definition.name:
+            raise HTTPException(status_code=404, detail="agent not found")
+        return GreetingResponse(greeting_message=agent.definition.greeting_message)
 
     @app.post(
         "/v1/agents/{agent_name}/run",
