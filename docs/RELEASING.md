@@ -8,13 +8,15 @@ distribution. The isolated build job creates a signed SLSA provenance attestatio
 generates a CycloneDX SBOM from the locked runtime dependency graph. GitHub's OIDC-backed Sigstore
 integration attests that SBOM against both distributions. The SBOM is retained as a separate
 workflow artifact so the PyPI publisher receives only installable distributions. The publishing job
-receives a separate OIDC token only after those checks pass and the `pypi` GitHub environment
-approves the deployment.
+receives a separate OIDC token only after those checks pass and any `pypi` GitHub environment
+protection rules allow the deployment. Reviewer protection still needs to be configured and verified
+before a stable tag is pushed.
 
-The checkout currently declares PEP 440 version `0.1.0b5`, and the `v0.1.0b5` tag exists. That is
-a Python pre-release; installers may need an explicit version pin to select it. The v0.1.0 stable
-target requires a future source change to `version = "0.1.0"`, final release notes, and a matching
-`v0.1.0` tag. The planned notes are in the [changelog](../CHANGELOG.md#planned-v010-stable).
+The checkout declares PEP 440 version `0.1.0` as an unpublished candidate. The published
+`v0.1.0b5` tag remains a Python pre-release; installers may need an explicit version pin to select
+it. The v0.1.0 stable release still requires exact-commit validation, final dated notes, a matching
+`v0.1.0` tag, and post-publication verification. Candidate notes are in the
+[changelog](../CHANGELOG.md#planned-v010-stable).
 
 ## v0.1.0 acceptance gates
 
@@ -75,7 +77,7 @@ Publisher settings or replace the tag workflow and post-publication checks below
 
 ### Publish after approval
 
-1. Update `project.version` in `pyproject.toml` to `0.1.0` and replace the planned heading in
+1. Confirm `project.version` in `pyproject.toml` is `0.1.0` and replace the planned heading in
    `CHANGELOG.md` with a dated release heading. Confirm the named v0.1.x compatibility policy,
    actual fixes, limitations, platform evidence, and migration guidance in those final notes.
 2. Merge the release commit into `main` and wait for normal CI to pass.
