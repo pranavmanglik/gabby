@@ -36,7 +36,6 @@ HASH_SUFFIXES = {
 }
 SLASH_SUFFIXES = {
     ".go",
-    ".mod",
     ".rs",
     ".js",
     ".ts",
