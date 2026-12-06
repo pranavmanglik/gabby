@@ -208,6 +208,7 @@ async def test_fastapi_stateless_run_and_health_routes() -> None:
             "/v1/agents/test-agent/run",
             json={
                 "input": "hello",
+                "include_trace": True,
                 "context": {"x": 1},
                 "host_context": {
                     "user_preferences": {"locale": "en-AU"},
@@ -1143,7 +1144,10 @@ async def test_sse_retry_starts_a_fresh_stateless_execution() -> None:
         httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client,
     ):
         responses = [
-            await client.post("/v1/agents/test-agent/stream", json={"input": "fresh task"})
+            await client.post(
+                "/v1/agents/test-agent/stream",
+                json={"input": "fresh task", "include_trace": True},
+            )
             for _ in range(2)
         ]
 

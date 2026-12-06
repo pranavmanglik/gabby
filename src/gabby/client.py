@@ -193,7 +193,7 @@ class GabbyClient:
         memory: Mapping[str, Any] | None = None,
         metadata: Mapping[str, Any] | None = None,
         host_context: HostContext | Mapping[str, Any] | None = None,
-        include_trace: bool = True,
+        include_trace: bool = False,
     ) -> RunResult:
         """Submit one task and return its output and optional execution trace."""
         self._bind("async")
@@ -252,7 +252,7 @@ class GabbyClient:
         memory: Mapping[str, Any] | None = None,
         metadata: Mapping[str, Any] | None = None,
         host_context: HostContext | Mapping[str, Any] | None = None,
-        include_trace: bool = True,
+        include_trace: bool = False,
         idempotency_key: str | None = None,
         last_event_id: str | None = None,
     ) -> AsyncGenerator[StreamEvent, None]:
