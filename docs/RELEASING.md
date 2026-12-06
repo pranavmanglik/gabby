@@ -54,6 +54,27 @@ for configuring the external trust relationship.
 
 ## Release procedure
 
+### Rehearse on main without publishing
+
+After merging a candidate commit and confirming normal CI, run the Release workflow manually on
+`main` to exercise the platform, sandbox, container, SDK, quality, package-build, provenance, and
+SBOM attestation jobs without creating a tag, PyPI distribution, or GitHub release:
+
+```sh
+gh workflow run release.yml --repo undreamt-oss/GabbyAI --ref main
+gh run list --repo undreamt-oss/GabbyAI --workflow release.yml --limit 5
+```
+
+Review the run for the **exact main commit** intended for release. The manual workflow checks that
+its build runs on `main`; tag-alignment checks apply only to a pushed version tag. Its `publish` and
+`release-assets` jobs are skipped. Download and inspect the distribution and SBOM artifacts and
+verify their attestations before proceeding. An enabled starter-bundle signing job may require
+approval of its own protected environment; it still does not publish assets during this rehearsal.
+Repeat the rehearsal after any candidate change. A passing rehearsal does not verify PyPI Trusted
+Publisher settings or replace the tag workflow and post-publication checks below.
+
+### Publish after approval
+
 1. Update `project.version` in `pyproject.toml` to `0.1.0` and replace the planned heading in
    `CHANGELOG.md` with a dated release heading. Confirm the named v0.1.x compatibility policy,
    actual fixes, limitations, platform evidence, and migration guidance in those final notes.

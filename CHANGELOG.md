@@ -28,6 +28,12 @@ when its final notes explicitly confirm it.
   0.103 ms on one Linux/Python 3.14 host. This is a mock-model microbenchmark, not service latency.
 - Added SDK build/test and dependency checks to the v0.1.0 release gate, alongside the configured
   Python platform, live Linux sandbox, container, ingress, packaging, and attestation checks.
+- Fixed SQLite stream replay so event frames and completion state come from one database snapshot;
+  a concurrent producer could previously cause a resumed stream to stop before its final events.
+- Changed immutable GitHub release creation to collect distribution and SDK assets after PyPI
+  publishing, and gated publishing on successful packaging of those assets.
+- Added a manual release-workflow rehearsal on `main` that exercises the build and attestation
+  gates without tagging or publishing.
 
 **Compatibility and upgrades**
 

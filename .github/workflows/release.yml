@@ -3,6 +3,7 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -121,7 +122,8 @@ jobs:
       - run: uv run --no-sync python scripts/check_workflows.py
       - run: uv run --no-sync python scripts/check_scorecard.py
       - run: uv run --no-sync python scripts/check_documentation.py
-      - run: uv run --no-sync python scripts/check_release.py "$GITHUB_REF_NAME"
+      - if: github.event_name == 'push'
+        run: uv run --no-sync python scripts/check_release.py "$GITHUB_REF_NAME"
       - run: uv run --no-sync pytest --cov=gabby --cov-report=term-missing --cov-report=xml
       - run: uv build --out-dir dist
       - run: uv run --no-sync python scripts/check_package.py dist
@@ -142,11 +144,16 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Confirm tag matches the package version
+        if: github.event_name == 'push'
         run: python scripts/check_release.py "$GITHUB_REF_NAME"
       - name: Confirm tag commit is on main
+        if: github.event_name == 'push'
         run: |
           git fetch origin main --no-tags
           git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD
+      - name: Confirm manual release rehearsal uses main
+        if: github.event_name == 'workflow_dispatch'
+        run: test "$GITHUB_REF" = refs/heads/main
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.14"
@@ -214,7 +221,7 @@ jobs:
 
   publish:
     needs: [build, client-sdks, starter-bundles]
-    if: ${{ always() && needs.build.result == 'success' && needs.client-sdks.result == 'success' && (needs.starter-bundles.result == 'success' || needs.starter-bundles.result == 'skipped') }}
+    if: ${{ always() && github.event_name == 'push' && needs.build.result == 'success' && needs.client-sdks.result == 'success' && (needs.starter-bundles.result == 'success' || needs.starter-bundles.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
@@ -232,7 +239,7 @@ jobs:
 
   release-assets:
     needs: [publish, client-sdks, starter-bundles]
-    if: ${{ always() && needs.publish.result == 'success' && needs.client-sdks.result == 'success' && (needs.starter-bundles.result == 'success' || needs.starter-bundles.result == 'skipped') }}
+    if: ${{ always() && github.event_name == 'push' && needs.publish.result == 'success' && needs.client-sdks.result == 'success' && (needs.starter-bundles.result == 'success' || needs.starter-bundles.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

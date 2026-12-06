@@ -295,6 +295,12 @@ def main() -> int:
             failures.append("GitHub release assets must wait for publishing and all asset jobs.")
         if "gh release upload" in release or release.count("gh release create") != 1:
             failures.append("Immutable GitHub releases must be created once with all assets.")
+        if "  workflow_dispatch:\n" not in release:
+            failures.append("Release workflow must support a manual, non-publishing rehearsal.")
+        if not isinstance(assets_job, dict) or "github.event_name == 'push'" not in str(
+            assets_job.get("if", "")
+        ):
+            failures.append("Manual release rehearsals must not create a GitHub release.")
         if "name: gabby-client-sdks" not in release or "name: gabby-distributions" not in release:
             failures.append("GitHub release assets must include SDK and distribution artifacts.")
         if 'tags: ["v*"]' not in release:
@@ -332,6 +338,7 @@ def main() -> int:
             condition in str(publish_gate.get("if", ""))
             for condition in (
                 "always()",
+                "github.event_name == 'push'",
                 "needs.build.result == 'success'",
                 "needs.client-sdks.result == 'success'",
                 "needs.starter-bundles.result == 'success'",
@@ -339,6 +346,47 @@ def main() -> int:
             )
         ):
             failures.append("PyPI publishing must require successful release assets.")
+        quality_gate = release_jobs.get("quality", {})
+        quality_steps = quality_gate.get("steps", []) if isinstance(quality_gate, dict) else []
+        quality_tag_check = next(
+            (
+                step
+                for step in quality_steps
+                if isinstance(step, dict)
+                and step.get("run")
+                == 'uv run --no-sync python scripts/check_release.py "$GITHUB_REF_NAME"'
+            ),
+            {},
+        )
+        if quality_tag_check.get("if") != "github.event_name == 'push'":
+            failures.append("Release quality must check tag alignment only for tag pushes.")
+        build_gate = release_jobs.get("build", {})
+        build_steps = build_gate.get("steps", []) if isinstance(build_gate, dict) else []
+        for name in ("Confirm tag matches the package version", "Confirm tag commit is on main"):
+            step = next(
+                (
+                    item
+                    for item in build_steps
+                    if isinstance(item, dict) and item.get("name") == name
+                ),
+                {},
+            )
+            if step.get("if") != "github.event_name == 'push'":
+                failures.append(f"{name} must run only for tag pushes.")
+        rehearsal = next(
+            (
+                item
+                for item in build_steps
+                if isinstance(item, dict)
+                and item.get("name") == "Confirm manual release rehearsal uses main"
+            ),
+            {},
+        )
+        if (
+            rehearsal.get("if") != "github.event_name == 'workflow_dispatch'"
+            or rehearsal.get("run") != 'test "$GITHUB_REF" = refs/heads/main'
+        ):
+            failures.append("Manual release rehearsal must verify it runs on main.")
         build_job = release.partition("  build:\n")[2].partition("  publish:\n")[0]
         for permission in (
             "      contents: read",
