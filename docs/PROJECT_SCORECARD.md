@@ -30,6 +30,36 @@ See the [feature classification](FEATURES.md#capability-classification),
 [v0.1.x contract](API_STABILITY.md), and [roadmap](ROADMAP.md). No current weighted readiness score
 has been assigned; the percentages below remain a dated assessment.
 
+### Release evidence reviewed on 2026-12-06
+
+The merged `main` commit `0570c2316cfb9b96477491ab498fecee60fd2774` has successful
+[CI](https://github.com/undreamt-oss/GabbyAI/actions/runs/47662664638),
+[CodeQL](https://github.com/undreamt-oss/GabbyAI/actions/runs/47662664570), and
+[OpenSSF Scorecard](https://github.com/undreamt-oss/GabbyAI/actions/runs/47662664653) runs.
+The earlier documentation commit `c269c226a93e84128b1939eddeb5a0e3a50c7ce4` also has a
+successful [CI run](https://github.com/undreamt-oss/GabbyAI/actions/runs/47645711812),
+including Python platform, quality, live Linux sandbox, and Compose jobs. Neither commit declares
+the final `0.1.0` version or is a stable release tag.
+
+The existing `v0.1.0b5` [release run](https://github.com/undreamt-oss/GabbyAI/actions/runs/43759176915)
+published to PyPI and passed its platform, sandbox, quality, build, and Compose jobs, but the
+client SDK job failed with HTTP 422 while adding assets to an immutable GitHub release. The
+published GitHub release has no assets. The `pypi` GitHub environment currently has no reviewer
+protection or deployment branch policy, and the only active repository ruleset targets the default
+branch. Those settings need correction and independent verification before a stable tag.
+
+On the upstream-based readiness branch before PR review, a local Linux Python 3.14 run completed
+with **1,708 passed and 27 opt-in skips**. Ruff, mypy, lockfile, package archive, clean-target
+wheel import, documentation, workflow, and license checks passed. The Python and npm dependency
+audits reported no known vulnerabilities. TypeScript protocol tests, Go tests and vet, and all six
+live Podman CLI/API sandbox cases passed. The local host has no usable Rust toolchain or Docker
+daemon; those checks require the PR CI runners. These local results are working-tree evidence, not
+results from the exact future release commit.
+
+This evidence does not cover live macOS or Windows container isolation, provider or reranker
+quality on representative data, or any host deployment's tenant boundaries. Those remain explicit
+acceptance work rather than completed release gates.
+
 ## Historical snapshot (2026-10-03)
 
 This scorecard is a historical snapshot. Its percentages and evidence describe an earlier tree and

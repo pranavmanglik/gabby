@@ -83,20 +83,20 @@ for configuring the external trust relationship.
      --repo OWNER/REPO --predicate-type https://cyclonedx.org/bom
    ```
 
-   Confirm the PyPI release and its provenance. The SDK-archive job creates a GitHub release with
-   generated notes if none exists, or uploads to the existing release. The optional protected
-   starter-bundle signing job can do the same. Review the generated release text and attached assets
-   against the finalized changelog; edit the GitHub release notes if needed. A GitHub release may
-   appear before PyPI publication succeeds, so check both outcomes independently.
+   Confirm the PyPI release and its provenance. After publishing succeeds, the release-assets job
+   downloads the distributions, client SDK archives, and any signed starter bundles, then creates
+   one GitHub release with all assets. Do not create a GitHub release before that job: this
+   repository enables immutable releases, which reject assets added after publication. Review the
+   generated notes and assets against the finalized changelog.
 
 The SBOM describes the resolved core, `server`, and `auth` extra dependency graph selected by the
 lockfile and includes Gabby's package as the root component. It does not describe optional
 development tools or prove that dependencies are safe. `uv export` emits CycloneDX 1.5 through its
 SBOM export feature; CI checks that this export remains part of the release workflow.
 
-The workflow does not create or move Git tags or edit the changelog. It can create a GitHub release
-when attaching SDK archives or signed starter bundles. A failed required build gate blocks PyPI
-publishing; a GitHub release created by an asset job may still need correction or withdrawal.
+The workflow does not create or move Git tags or edit the changelog. A failed required build gate
+blocks PyPI publishing; a failed release-assets job can leave PyPI published without a complete
+GitHub release. Inspect both outcomes before claiming the release is complete.
 Correct the source and issue a new version tag rather than reusing a published version.
 
 See GitHub's [`actions/attest` documentation](https://github.com/actions/attest),

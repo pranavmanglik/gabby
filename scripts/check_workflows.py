@@ -276,6 +276,27 @@ def main() -> int:
     release_path = workflow_dir / "release.yml"
     if release_path.is_file():
         release = release_path.read_text(encoding="utf-8")
+        try:
+            release_config = yaml.safe_load(release)
+        except yaml.YAMLError as error:
+            failures.append(f"Release workflow must be valid YAML: {error}.")
+            release_config = {}
+        release_jobs = (
+            release_config.get("jobs", {})
+            if isinstance(release_config, dict) and isinstance(release_config.get("jobs"), dict)
+            else {}
+        )
+        assets_job = release_jobs.get("release-assets", {})
+        if not isinstance(assets_job, dict) or set(assets_job.get("needs", [])) != {
+            "publish",
+            "client-sdks",
+            "starter-bundles",
+        }:
+            failures.append("GitHub release assets must wait for publishing and all asset jobs.")
+        if "gh release upload" in release or release.count("gh release create") != 1:
+            failures.append("Immutable GitHub releases must be created once with all assets.")
+        if "name: gabby-client-sdks" not in release or "name: gabby-distributions" not in release:
+            failures.append("GitHub release assets must include SDK and distribution artifacts.")
         if 'tags: ["v*"]' not in release:
             failures.append("Release workflow must run only for v-prefixed version tags.")
         if (
