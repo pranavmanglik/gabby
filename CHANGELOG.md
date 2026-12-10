@@ -7,10 +7,10 @@ published releases use dated version headings.
 
 ## Unreleased
 
-### Planned 0.1.0b6 beta
+### Planned 0.1.0b7 beta
 
 This is another beta, not the v0.1.0 stable release or a production certification. The source
-declares `0.1.0b6`; publication and attestations still require the matching tag workflow to pass.
+declares `0.1.0b7`; publication and attestations still require the matching tag workflow to pass.
 
 **Changes since the `v0.1.0b5` tag**
 
@@ -47,6 +47,9 @@ declares `0.1.0b6`; publication and attestations still require the matching tag 
   tool grants, and the Git pack's read-only digest-pinned sandbox.
 - Documented source and signed starter onboarding, publisher trust, host prerequisites, and the
   limits of the unsigned agent configuration and audit notes.
+
+- Updated the Rust SDK's locked serde dependencies to address three serde_json advisories and
+  replace yanked serde releases.
 
 **Compatibility and upgrades**
 
