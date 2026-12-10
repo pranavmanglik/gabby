@@ -3,7 +3,7 @@
 # Operating Gabby
 
 This guide documents the current service contract and deployment responsibilities for the v0.1.0
-target. The checkout declares `0.1.0b6` as an unpublished beta candidate; the stable release has not been
+target. The checkout declares `0.1.0b7` as an unpublished beta candidate; the stable release has not been
 tagged here. This guidance is not evidence that a deployment is production-certified.
 Review the [threat model](THREAT_MODEL.md) and validate the actual host, container engine, provider,
 and network path used in deployment.
@@ -21,7 +21,7 @@ python -m pip check
 gabby --help
 ```
 
-Replace `0.1.0b5` with `0.1.0b6` only after the new beta is published and verified, or with `0.1.0`
+Replace `0.1.0b5` with `0.1.0b7` only after the new beta is published and verified, or with `0.1.0`
 after the stable distribution is published. The `server` extra adds the ASGI runner, `auth` adds JWT verification,
 and `skill-signing` adds Ed25519 support. Other extras (`mcp`, `opentelemetry`, `trace`, `crewai`,
 `windows-sandbox`) install only their named integrations. The wheel and source distribution are
