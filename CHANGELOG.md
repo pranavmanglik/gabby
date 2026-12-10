@@ -7,16 +7,18 @@ published releases use dated version headings.
 
 ## Unreleased
 
-### Planned v0.1.0 stable
+### Planned 0.1.0b6 beta
 
-Candidate notes prepared 2026-12-07. The source declares `0.1.0`, but no stable tag or distribution
-has been published. Confirm the exact candidate commit, release gates, external publisher controls,
-and published artifacts before changing this heading to a dated release. The planned release adopts
-the named [v0.1.x compatibility contract](docs/API_STABILITY.md) only when its final notes
-explicitly confirm it.
+This is another beta, not the v0.1.0 stable release or a production certification. The source
+declares `0.1.0b6`; publication and attestations still require the matching tag workflow to pass.
 
 **Changes since the `v0.1.0b5` tag**
 
+- Aligned the hosted Compose and Kubernetes model credential with the example agent's
+  `MODEL_API_KEY` setting and added a contract check to prevent the examples drifting apart.
+- Added a single-agent Lambda smoke deployment with IAM-protected HTTPS, a separate Gabby token
+  header, locked-dependency packaging, and bounded authentication checks. This does not certify
+  streaming, live model calls, or the container deployment on AWS.
 - Added fixed tenant-bound model routes, model-assisted persona drafts that require approval, and an
   optional greeting returned to the host rather than added to the model prompt.
 - Enabled safer HTTP response defaults and worker-local per-caller rate limiting. Bounded SDK SSE
@@ -37,6 +39,13 @@ explicitly confirm it.
   gates without tagging or publishing.
 - Rehearsed the release workflow on the merged beta-version commit and verified both distribution
   archives and their provenance and runtime SBOM attestations before preparing this candidate.
+- Aligned the project overview, roadmaps, architecture references, and scorecard with the current
+  implementation and release evidence; classified core, optional, experimental, and host-owned
+  capabilities without treating the historical score as current readiness.
+- Validated all three starter pack configurations before signing, including pinned skill versions,
+  tool grants, and the Git pack's read-only digest-pinned sandbox.
+- Documented source and signed starter onboarding, publisher trust, host prerequisites, and the
+  limits of the unsigned agent configuration and audit notes.
 
 **Compatibility and upgrades**
 
@@ -57,15 +66,14 @@ explicitly confirm it.
   but are not certified across every deployment. Review the [operations guide](docs/OPERATIONS.md),
   [support evidence](docs/CI.md), and exact tag's CI results before production use.
 
-- Aligned the project overview, roadmaps, architecture references, and scorecard with the current
-  implementation and release evidence; classified core, optional, experimental, and host-owned
-  capabilities without treating the historical score as current readiness.
-- Validated all three starter pack configurations before signing, including pinned skill versions,
-  tool grants, and the Git pack's read-only digest-pinned sandbox.
-- Documented source and signed starter onboarding, publisher trust, host prerequisites, and the
-  limits of the unsigned agent configuration and audit notes.
+### Planned v0.1.0 stable
 
-### Planned 0.1.0 beta (`0.1.0b5`)
+The stable release remains pending. Confirm the exact stable candidate, release gates, external
+publisher controls, and published artifacts before changing this heading to a dated release. The
+named [v0.1.x compatibility contract](docs/API_STABILITY.md) applies to the stable release only
+when its final notes explicitly confirm adoption.
+
+## 0.1.0b5 — 2026-11-15
 
 - Renamed the Python distribution to `gabby-ai`; the import package and CLI remain `gabby`.
 - Removed Gabby's local Transformers model, embedding, and reranking loaders. Model execution now

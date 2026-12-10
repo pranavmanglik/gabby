@@ -2,7 +2,7 @@
 
 # Gabby: Governed Agent Execution Runtime
 
-**Status:** living architecture document for the unpublished v0.1.0 release candidate. Accepted decisions and known limitations are recorded in the ADRs, [capability classification](FEATURES.md#capability-classification), roadmap, and [project scorecard](PROJECT_SCORECARD.md). The declared package version in this tree is `0.1.0`; public extension contracts may change before v1.0. See the [v0.1.x policy](API_STABILITY.md) and [extension API policy](EXTENSIONS.md).
+**Status:** living architecture document for the unpublished v0.1.0b6 beta candidate. Accepted decisions and known limitations are recorded in the ADRs, [capability classification](FEATURES.md#capability-classification), roadmap, and [project scorecard](PROJECT_SCORECARD.md). The declared package version in this tree is `0.1.0b6`; public extension contracts may change before v1.0. See the [v0.1.x policy](API_STABILITY.md) and [extension API policy](EXTENSIONS.md).
 
 ## Product boundary
 

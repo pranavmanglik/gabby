@@ -131,7 +131,7 @@ The generated starter uses a placeholder model and grants no tools by default. A
 
 ## Project status
 
-The declared package version in this tree is `0.1.0`; **this is an unpublished stable-release
+The declared package version in this tree is `0.1.0b6`; **this is an unpublished beta-release
 candidate**, not a published or production-certified release. The [v0.1.x API stability policy](docs/API_STABILITY.md)
 names a beta-supported subset; other public extension APIs remain experimental. Local tests and
 static checks establish only the behaviors they exercise; they do not certify a hosted deployment,
