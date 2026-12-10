@@ -59,8 +59,8 @@ to check before operating it.
 
 ## Project status
 
-!!! warning "Unpublished v0.1.0 candidate"
-    This tree declares `0.1.0` as a release candidate; the stable version has not been tagged or published.
+!!! warning "Unpublished v0.1.0b6 beta candidate"
+    This tree declares `0.1.0b6` as a beta candidate; the stable version has not been tagged or published.
     Public extension APIs may change before 1.0. Tests and
     static checks cover only the behaviors they exercise. Review the [API stability policy](API_STABILITY.md),
     [threat model](THREAT_MODEL.md) and [readiness scorecard](PROJECT_SCORECARD.md) when evaluating
