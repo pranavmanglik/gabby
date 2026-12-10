@@ -53,7 +53,7 @@ to check before operating it.
 
     Review the threat model, deployment boundaries and operational responsibilities.
 
-    [Threat model](THREAT_MODEL.md) · [Operations](OPERATIONS.md)
+    [Threat model](THREAT_MODEL.md) · [Operations](OPERATIONS.md) · [Lambda smoke deployment](DEPLOYMENT_LAMBDA.md)
 
 </div>
 
