@@ -16,18 +16,38 @@
 
 from __future__ import annotations
 
+import hmac
 import os
 
 from mangum import Mangum
+from starlette.requests import Request
 
-from gabby import Agent, BearerTokenAuthenticator, create_app
+from gabby import Agent, BearerTokenAuthenticator, Principal, create_app
+
+
+class _FunctionUrlAuthenticator:
+    """Keep the AWS SigV4 Authorization header separate from Gabby's token."""
+
+    def __init__(self) -> None:
+        self._token = os.environ["GABBY_API_TOKEN"]
+        BearerTokenAuthenticator(self._token)  # Validate the deployment-owned token.
+
+    async def authenticate(self, request: Request) -> Principal | None:
+        credential = request.headers.get("x-gabby-token")
+        if (
+            credential is not None
+            and credential.isascii()
+            and hmac.compare_digest(credential, self._token)
+        ):
+            return Principal("lambda-smoke")
+        return None
 
 
 def _create_handler() -> Mangum:
     agent = Agent.from_file(os.environ.get("GABBY_AGENT_CONFIG", "/var/task/agent.yaml"))
     app = create_app(
         agent,
-        authenticator=BearerTokenAuthenticator.from_env("GABBY_API_TOKEN"),
+        authenticator=_FunctionUrlAuthenticator(),
         max_concurrent_runs=2,
     )
     return Mangum(app, lifespan="off")

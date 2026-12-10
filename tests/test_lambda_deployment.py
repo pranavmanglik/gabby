@@ -70,4 +70,6 @@ def test_lambda_adapter_health_and_authentication(monkeypatch: MonkeyPatch) -> N
     }
     assert module.handler(run, context)["statusCode"] == 401
     run["headers"] = {**run["headers"], "authorization": "Bearer lambda-test-token"}
+    assert module.handler(run, context)["statusCode"] == 401
+    run["headers"] = {**run["headers"], "x-gabby-token": "lambda-test-token"}
     assert module.handler(run, context)["statusCode"] == 422
