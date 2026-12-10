@@ -35,6 +35,7 @@ declares `0.1.0b6`; publication and attestations still require the matching tag 
   a concurrent producer could previously cause a resumed stream to stop before its final events.
 - Changed immutable GitHub release creation to collect distribution and SDK assets after PyPI
   publishing, and gated publishing on successful packaging of those assets.
+- Updated the PyPI Trusted Publishing action to v1.14.3 while retaining commit-SHA pinning.
 - Added a manual release-workflow rehearsal on `main` that exercises the build and attestation
   gates without tagging or publishing.
 - Rehearsed the release workflow on the merged beta-version commit and verified both distribution
