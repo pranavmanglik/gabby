@@ -40,6 +40,7 @@ gabby = "gabby.cli:main"
 
 [project.optional-dependencies]
 server = ["uvicorn>=0.34,<1"]
+lambda = ["mangum==0.22.0"]
 auth = ["PyJWT[crypto]>=2.13,<3"]
 windows-sandbox = ["aiohttp>=3.11,<4"]
 skill-signing = ["cryptography>=50,<51"]
@@ -58,6 +59,7 @@ dev = [
   "build>=1.2,<2",
   "pip-audit>=2.10,<3",
   "uv==0.13.5",
+  "mangum==0.22.0",
 ]
 
 [tool.pytest.ini_options]

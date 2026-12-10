@@ -12,11 +12,15 @@ mount the host container-engine socket.
 Provide credentials through the host secret manager or shell environment:
 
 ```sh
-export HF_TOKEN='...'
+export MODEL_API_KEY='...'
 export GABBY_API_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
 docker compose -f deploy/compose.yaml build
 docker compose -f deploy/compose.yaml up -d
 ```
+
+Before making a model request, replace the placeholder model ID and `base_url` in
+`examples/hosted-agent.yaml` with the chosen compatible provider's values. The configured
+`api_key_env` is `MODEL_API_KEY`; the Compose service forwards that same variable.
 
 The image installs the project from `uv.lock`, copies the example agent and skill, runs as UID
 10001, and uses a read-only root filesystem with a bounded temporary filesystem. Compose publishes
