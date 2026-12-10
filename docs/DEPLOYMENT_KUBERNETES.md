@@ -43,10 +43,14 @@ identity:
 kubectl create namespace gabby-research
 kubectl -n gabby-research create secret generic gabby-research-secrets \
   --from-file=GABBY_API_TOKEN=/run/secrets/gabby-api-token \
-  --from-file=HF_TOKEN=/run/secrets/hf-token
+  --from-file=MODEL_API_KEY=/run/secrets/model-api-key
 kubectl -n gabby-research create secret tls gabby-research-tls \
   --cert=fullchain.pem --key=privkey.pem
 ```
+
+Replace the placeholder model ID and `base_url` in `examples/hosted-agent.yaml` with the
+chosen compatible provider's values before building the image. The manifest injects the
+`MODEL_API_KEY` expected by that configuration.
 
 Change `research.example.org` in the Ingress to a domain covered by the TLS secret. Apply the
 reference and inspect readiness:
