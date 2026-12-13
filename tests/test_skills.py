@@ -182,14 +182,7 @@ def test_skill_symlink_cannot_escape_the_registry(tmp_path: Path) -> None:
     _write_skill(tmp_path, "private")
     registry = project / "skills"
     registry.mkdir()
-    try:
-        (registry / "linked").symlink_to(
-            tmp_path / "skills" / "private", target_is_directory=True
-        )
-    except OSError as exc:
-        if getattr(exc, "winerror", None) == 1314:
-            pytest.skip("Symlinks unavailable (enable Developer Mode or run elevated)")
-        raise
+    (registry / "linked").symlink_to(tmp_path / "skills" / "private", target_is_directory=True)
 
     with pytest.raises(ConfigError, match="outside its configured registry"):
         Agent(_definition(agent_file, ["linked"]), model=object())  # type: ignore[arg-type]
@@ -322,12 +315,7 @@ def test_skill_instruction_symlink_cannot_escape_its_package(tmp_path: Path) -> 
     outside = tmp_path / "private.md"
     outside.write_text("private procedure", encoding="utf-8")
     skill_dir = tmp_path / "skills" / "review"
-    try:
-        (skill_dir / "instructions.md").symlink_to(outside)
-    except OSError as exc:
-        if getattr(exc, "winerror", None) == 1314:
-            pytest.skip("Symlinks unavailable (enable Developer Mode or run elevated)")
-        raise
+    (skill_dir / "instructions.md").symlink_to(outside)
 
     with pytest.raises(ConfigError, match="cannot resolve outside"):
         Agent(_definition(agent_file, ["review"]), model=object())  # type: ignore[arg-type]

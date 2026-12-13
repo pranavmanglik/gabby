@@ -555,12 +555,7 @@ def test_skill_registry_audit_handles_symlinks_and_ignores_nested_skill_resource
     )
     outside = tmp_path / "outside"
     outside.mkdir()
-    try:
-        (tmp_path / "registry" / "linked").symlink_to(outside, target_is_directory=True)
-    except OSError as exc:
-        if getattr(exc, "winerror", None) == 1314:
-            pytest.skip("Symlinks unavailable (enable Developer Mode or run elevated)")
-        raise
+    (tmp_path / "registry" / "linked").symlink_to(outside, target_is_directory=True)
 
     records = audit_skill_registry(tmp_path / "registry")
     assert [(record.name, record.status) for record in records] == [
@@ -581,12 +576,7 @@ def test_skill_registry_audit_rejects_bad_revoked_ids_roots_and_entry_overflow(
     real_registry.mkdir()
     (real_registry / "entry").touch()
     linked_registry = tmp_path / "registry-link"
-    try:
-        linked_registry.symlink_to(real_registry, target_is_directory=True)
-    except OSError as exc:
-        if getattr(exc, "winerror", None) == 1314:
-            pytest.skip("Symlinks unavailable (enable Developer Mode or run elevated)")
-        raise
+    linked_registry.symlink_to(real_registry, target_is_directory=True)
     with pytest.raises(SkillPackageError, match="must not be a symlink"):
         audit_skill_registry(linked_registry)
 
@@ -608,12 +598,7 @@ def test_skill_registry_audit_rejects_unbounded_or_symlink_provenance(
         replacement = tmp_path / "provenance-copy"
         replacement.write_bytes(provenance.read_bytes())
         provenance.unlink()
-        try:
-            provenance.symlink_to(replacement)
-        except OSError as exc:
-            if getattr(exc, "winerror", None) == 1314:
-                pytest.skip("Symlinks unavailable (enable Developer Mode or run elevated)")
-            raise
+        provenance.symlink_to(replacement)
     else:
         monkeypatch.setattr(package_module, "_MAX_INSTALL_PROVENANCE_BYTES", 8)
 
@@ -809,12 +794,7 @@ def test_skill_signature_rejects_invalid_trust_sources_and_sidecars(tmp_path: Pa
         )
 
     sidecar_link = tmp_path / "linked.sig"
-    try:
-        sidecar_link.symlink_to(signature)
-    except OSError as exc:
-        if getattr(exc, "winerror", None) == 1314:
-            pytest.skip("Symlinks unavailable (enable Developer Mode or run elevated)")
-        raise
+    sidecar_link.symlink_to(signature)
     with pytest.raises(SkillPackageError, match="must not be a symlink"):
         verify_skill_package_signature(
             archive, trusted_keys={"publisher": public_key}, signature_path=sidecar_link
