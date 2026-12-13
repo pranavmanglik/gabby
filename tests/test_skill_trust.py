@@ -125,7 +125,12 @@ def test_skill_trust_policy_rejects_symlink_directory_and_empty_directory(tmp_pa
     target = tmp_path / "target"
     target.mkdir()
     symlink = tmp_path / "link"
-    symlink.symlink_to(target, target_is_directory=True)
+    try:
+        symlink.symlink_to(target, target_is_directory=True)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Symlinks unavailable (enable Developer Mode or run elevated)")
+        raise
     with pytest.raises(ConfigError, match="must not be a symlink"):
         load_skill_trust_keys(symlink)
 
