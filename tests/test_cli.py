@@ -1049,7 +1049,12 @@ def test_cli_trusted_key_file_validation(tmp_path: Path) -> None:
         _load_trusted_skill_keys([f"publisher={unavailable}"])
 
     symlink = tmp_path / "link.pub"
-    symlink.symlink_to(valid_key)
+    try:
+        symlink.symlink_to(valid_key)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Symlinks unavailable (enable Developer Mode or run elevated)")
+        raise
     with pytest.raises(ConfigError, match="must not be symlinks"):
         _load_trusted_skill_keys([f"publisher={symlink}"])
     assert _load_trusted_skill_keys([f"publisher={valid_key}"]) == {"publisher": b"k" * 32}
