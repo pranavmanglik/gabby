@@ -18,6 +18,7 @@ import { dirname, extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+const siteBase = '/gabby/'
 
 function sourceSnippetPlugin(md: { block: { ruler: { before: (before: string, name: string, rule: (...args: any[]) => boolean) => void } } }) {
   md.block.ruler.before('fence', 'gabby_source_snippet', (state, startLine, _endLine, silent) => {
@@ -97,7 +98,7 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: true,
   head: [
-    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/gabby/assets/logo/svg/SQUARE-LOGO-BG-FILL.svg' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: `${siteBase}assets/logo/svg/SQUARE-LOGO-BG-FILL.svg` }],
     ['meta', { name: 'theme-color', content: '#171035' }],
   ],
   markdown: {

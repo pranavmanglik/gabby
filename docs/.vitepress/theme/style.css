@@ -29,6 +29,8 @@
   --vp-c-brand-3: #bca6ff;
   --vp-c-brand-soft: rgb(188 166 255 / 16%);
   --vp-code-block-bg: #100b27;
+  --vp-button-brand-text: #171035;
+  --vp-button-brand-hover-text: #171035;
 }
 
 .VPNavBarTitle .title { font-weight: 800; letter-spacing: -0.04em; }

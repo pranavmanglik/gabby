@@ -153,10 +153,16 @@ def markdown_errors(path: Path) -> list[str]:
         )
         if frontmatter_end is not None:
             frontmatter = lines[heading_start + 1 : frontmatter_end]
-            vitepress_home = (
-                any(line.strip() == "layout: home" for line in frontmatter)
-                and any(line.strip().startswith("name:") for line in frontmatter)
-                and any(line.strip().startswith("text:") for line in frontmatter)
+            frontmatter_text = "\n".join(frontmatter)
+            hero = re.search(
+                r"(?ms)^hero:\s*\n(?P<body>(?:^[ \t]+.*(?:\n|$))*)",
+                frontmatter_text,
+            )
+            hero_text = hero.group("body") if hero else ""
+            vitepress_home = bool(
+                re.search(r"(?m)^layout:\s*home\s*$", frontmatter_text)
+                and re.search(r"(?m)^  name:\s*\S", hero_text)
+                and re.search(r"(?m)^  text:\s*\S", hero_text)
             )
             heading_start = frontmatter_end + 1
     content_lines = [line.strip() for line in lines[heading_start:] if line.strip()]
@@ -183,16 +189,16 @@ def markdown_errors(path: Path) -> list[str]:
     content = "\n".join(lines)
     for target in LOCAL_LINK.findall(content):
         target = target.split("#", 1)[0].strip()
-        if not target or "://" in target or target.startswith("mailto:"):
+        if not target or "://" in target or target.startswith(("mailto:", "//")):
             continue
         if target.startswith("/"):
             linked_path = ROOT / "docs" / target.lstrip("/")
         else:
             linked_path = path.parent / target
-        if (
-            not linked_path.resolve().exists()
-            and not linked_path.with_suffix(".md").resolve().exists()
-        ):
+        linked_paths = [linked_path]
+        if linked_path.suffix == "":
+            linked_paths.append(linked_path.with_suffix(".md"))
+        if not any(candidate.resolve().exists() for candidate in linked_paths):
             errors.append(f"{path}: local link does not exist: {target}")
     return errors
 
