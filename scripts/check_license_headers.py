@@ -66,7 +66,6 @@ NON_COMMENTABLE_EXCEPTIONS = (
     "LICENSE contains the license text and does not receive a recursive header",
     "JSON and tsconfig files do not support comments",
     "src/gabby/py.typed must remain empty for PEP 561",
-    ".python-version accepts a version value, not a comment header",
     "Task.txt is an external audit checklist and is deliberately excluded",
 )
 
@@ -100,7 +99,6 @@ def eligible_paths() -> list[Path]:
         if relative.as_posix() in {
             "LICENSE",
             "Task.txt",
-            ".python-version",
             "src/gabby/py.typed",
         }:
             continue

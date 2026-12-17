@@ -1,7 +1,6 @@
 .venv/
 .venv-docs/
 site/
-.python-version
 __pycache__/
 *.py[cod]
 *.egg-info/
