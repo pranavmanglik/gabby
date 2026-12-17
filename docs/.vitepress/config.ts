@@ -1,4 +1,30 @@
 import { defineConfig } from 'vitepress'
+import { readFileSync } from 'node:fs'
+import { dirname, extname, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+
+function sourceSnippetPlugin(md: { block: { ruler: { before: (before: string, name: string, rule: (...args: any[]) => boolean) => void } } }) {
+  md.block.ruler.before('fence', 'gabby_source_snippet', (state, startLine, _endLine, silent) => {
+    const line = state.getLines(startLine, startLine + 1, 0, false).trim()
+    const match = /^@include-source\s+(.+)$/.exec(line)
+    if (!match) return false
+    if (silent) return true
+
+    const sourcePath = resolve(repoRoot, match[1])
+    if (sourcePath !== repoRoot && !sourcePath.startsWith(`${repoRoot}${sep}`)) {
+      throw new Error(`Source snippet must stay inside the repository: ${match[1]}`)
+    }
+    const language = extname(sourcePath).slice(1)
+    const token = state.push('fence', 'code', 0)
+    token.info = language === 'yaml' ? 'yaml' : language
+    token.content = readFileSync(sourcePath, 'utf8')
+    token.map = [startLine, startLine + 1]
+    state.line = startLine + 1
+    return true
+  })
+}
 
 const sections = [
   {
@@ -60,7 +86,11 @@ export default defineConfig({
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/gabby/assets/logo/svg/SQUARE-LOGO-BG-FILL.svg' }],
     ['meta', { name: 'theme-color', content: '#171035' }],
   ],
-  markdown: { theme: { light: 'github-light', dark: 'github-dark' }, lineNumbers: true },
+  markdown: {
+    theme: { light: 'github-light', dark: 'github-dark' },
+    lineNumbers: true,
+    config(md) { sourceSnippetPlugin(md) },
+  },
   themeConfig: {
     logo: '/assets/logo/svg/LOGO-NO-FILL.svg',
     siteTitle: 'Gabby',

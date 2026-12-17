@@ -45,8 +45,9 @@ jobs:
 
       - name: Add documentation index redirect
         run: |
-          mkdir -p docs/.vitepress/dist
-          cat > docs/.vitepress/dist/index.html <<'EOF'
+          mkdir -p site/gabby
+          cp -a docs/.vitepress/dist/. site/gabby/
+          cat > site/index.html <<'EOF'
           <!doctype html>
           <html lang="en">
             <head>
@@ -64,7 +65,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68af52ff2a11cc49c9 # v5.0.0
         with:
-          path: docs/.vitepress/dist
+          path: site/
 
   deploy:
     environment:
