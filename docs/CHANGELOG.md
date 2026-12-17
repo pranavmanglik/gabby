@@ -70,7 +70,6 @@ declares `0.1.0b7`; publication and attestations still require the matching tag 
   but are not certified across every deployment. Review the [operations guide](OPERATIONS.md),
   [support evidence](CI.md), and exact tag's CI results before production use.
 
-
 - Defined an explicit v0.1.x beta compatibility contract for selected Python, YAML, HTTP,
   and skill-package interfaces; classified remaining public entry points and SDK language
   APIs as experimental. This policy applies only when adopted by a release.
@@ -98,6 +97,13 @@ declares `0.1.0b7`; publication and attestations still require the matching tag 
   and interrupted streams.
 - Propagated verified tenant IDs in signed pipeline worker tokens and bounded retrieval latency so
   independent analyst work can continue when the tenant retriever stalls.
+
+### Planned v0.1.0 stable
+
+The stable release remains pending. Confirm the exact stable candidate, release gates, external
+publisher controls, and published artifacts before changing this heading to a dated release. The
+named [v0.1.x compatibility contract](API_STABILITY.md) applies to the stable release only when its
+final notes explicitly confirm adoption.
 
 ## 0.1.0a1 — 2026-10-10
 
