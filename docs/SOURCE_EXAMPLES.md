@@ -1,7 +1,7 @@
 # Example source files
 
 These pages show the source for the examples referenced by the guides. The files remain maintained
-in the repository; MkDocs includes them here at build time so readers can inspect them without
+in the repository; VitePress includes them here at build time so readers can inspect them without
 leaving the documentation site.
 
 ## Domain agents
